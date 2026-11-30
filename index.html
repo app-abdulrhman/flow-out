@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FLOW OUT — الإدارة المالية الشخصية الذكية</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans, Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --bg-canvas: #F3FAF7;
+            --card-surface: #FFFFFF;
+            --emerald-primary: #059669;
+            --emerald-dark: #047857;
+        }
+
+        html.dark {
+            --bg-canvas: #090D16;
+            --card-surface: #111827;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Cairo', 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.07) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(209, 250, 229, 0.4) 0px, transparent 60%);
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        html.dark body {
+            background-color: #090D16;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.10) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(6, 78, 59, 0.22) 0px, transparent 60%);
+            color: #F1F5F9;
+        }
+
+        .tabular-nums {
+            font-family: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .daylight-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 8px 28px -6px rgba(15, 23, 42, 0.05), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        html.dark .daylight-card {
+            background: rgba(17, 24, 39, 0.94);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.45);
+        }
+
+        html.dark #pin-screen {
+            background-color: #090D16 !important;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(16, 185, 129, 0.16) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(5, 150, 105, 0.12) 0px, transparent 50%) !important;
+        }
+
+        html.dark aside,
+        html.dark nav.fixed {
+            background-color: rgba(15, 23, 42, 0.96) !important;
+            border-color: rgba(51, 65, 85, 0.85) !important;
+        }
+
+        html.dark .bg-white {
+            background-color: #111827 !important;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/90,
+        html.dark .bg-slate-100 {
+            background-color: #1E293B !important;
+        }
+        html.dark .hover\:bg-slate-100\/80:hover,
+        html.dark .hover\:bg-slate-200:hover {
+            background-color: #334155 !important;
+        }
+        html.dark .hover\:bg-emerald-50:hover,
+        html.dark .hover\:bg-emerald-50\/70:hover,
+        html.dark .hover\:bg-emerald-100:hover,
+        html.dark .bg-emerald-50,
+        html.dark .bg-emerald-50\/70,
+        html.dark .bg-emerald-50\/50,
+        html.dark .bg-emerald-50\/40 {
+            background-color: rgba(6, 78, 59, 0.35) !important;
+        }
+        html.dark .bg-amber-50 {
+            background-color: rgba(120, 53, 15, 0.32) !important;
+        }
+        html.dark .bg-rose-50 {
+            background-color: rgba(136, 19, 55, 0.32) !important;
+        }
+
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/90,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/60 {
+            border-color: #334155 !important;
+        }
+        html.dark .border-emerald-200,
+        html.dark .border-emerald-200\/90,
+        html.dark .border-emerald-200\/80,
+        html.dark .border-emerald-200\/70,
+        html.dark .border-emerald-200\/60 {
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+        html.dark .border-amber-200,
+        html.dark .border-amber-200\/90,
+        html.dark .border-amber-200\/80 {
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+        html.dark .border-rose-200 {
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 {
+            color: #F8FAFC !important;
+        }
+        html.dark .text-slate-700 {
+            color: #E2E8F0 !important;
+        }
+        html.dark .text-slate-600 {
+            color: #CBD5E1 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 {
+            color: #94A3B8 !important;
+        }
+        html.dark .text-emerald-900,
+        html.dark .text-emerald-800,
+        html.dark .text-emerald-700 {
+            color: #34D399 !important;
+        }
+        html.dark .text-amber-800,
+        html.dark .text-amber-700 {
+            color: #FBBF24 !important;
+        }
+        html.dark .text-rose-700,
+        html.dark .text-rose-600 {
+            color: #FB7185 !important;
+        }
+
+        html.dark input,
+        html.dark textarea,
+        html.dark select {
+            background-color: #0F172A !important;
+            border-color: #334155 !important;
+            color: #F8FAFC !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748B !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .pin-keypad-btn {
+            background-color: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease;
+            touch-action: manipulation;
+            cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        html.dark .pin-keypad-btn {
+            background-color: #1E293B;
+            border-color: #334155;
+            color: #F8FAFC;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        .pin-keypad-btn:focus,
+        .pin-keypad-btn:focus-visible {
+            outline: none !important;
+        }
+        .pin-keypad-btn.key-flash {
+            background-color: #ECFDF5 !important;
+            border-color: #059669 !important;
+            transform: scale(0.94);
+        }
+        html.dark .pin-keypad-btn.key-flash {
+            background-color: rgba(6, 78, 59, 0.7) !important;
+            border-color: #10B981 !important;
+        }
+        .pin-keypad-btn:disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        #live-lock-wrapper {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lock-state-idle #lock-shackle {
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+        .lock-state-typing #lock-shackle {
+            transform: translateY(-2.5px);
+            transition: transform 0.18s ease;
+        }
+        .lock-state-unlocked #lock-shackle {
+            transform: translateY(-7px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lock-state-error {
+            animation: shakeLock 0.38s ease-in-out;
+        }
+        .lock-state-locked {
+            animation: lockPulseRed 1.2s infinite ease-in-out;
+        }
+
+        @keyframes lockPulseRed {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        @keyframes shakeLock {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shakeLock 0.38s ease-in-out;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- ==================== 1. PIN LOCK PORTAL (بوابة الدخول) ==================== -->
+    <div id="pin-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 py-6 bg-[#F3FAF7]" style="background-image: radial-gradient(at 15% 15%, rgba(16, 185, 129, 0.13) 0px, transparent 50%), radial-gradient(at 85% 85%, rgba(5, 150, 105, 0.1) 0px, transparent 50%);">
+        <div class="w-full max-w-sm daylight-card rounded-[2rem] p-6 sm:p-8 flex flex-col items-center text-center space-y-5">
+
+            <div class="w-full flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+                        <i class="ph-bold ph-wallet text-xl"></i>
+                    </div>
+                    <div class="text-start">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-xl font-black tracking-tight text-slate-900 leading-none" dir="ltr">FLOW OUT</h1>
+                            <span class="cloud-sync-dot w-2 h-2 rounded-full bg-amber-400 transition-colors" title="Cloud Sync"></span>
+                        </div>
+                        <p data-i18n="pinGateSubtitle" class="text-[11px] font-bold text-emerald-700 mt-0.5">بوابة الحماية الشخصية</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleLanguage()" aria-label="Switch Language" class="lang-toggle-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 text-xs font-black flex items-center justify-center transition">EN</button>
+                    <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="theme-toggle-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 text-base flex items-center justify-center transition">
+                        <i class="ph-bold ph-moon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="live-lock-wrapper" class="lock-state-idle relative w-20 h-20 flex items-center justify-center">
+                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="35" fill="rgba(236, 253, 245, 0.9)" stroke="#E2E8F0" stroke-width="4"></circle>
+                    <circle id="lock-progress-circle" cx="40" cy="40" r="35" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-dasharray="219.91" stroke-dashoffset="0"></circle>
+                </svg>
+                <svg id="live-lock-svg" class="w-9 h-9 absolute text-emerald-700" viewBox="0 0 36 36" fill="none">
+                    <path id="lock-shackle" d="M12 16V11.5C12 8.18629 14.6863 5.5 18 5.5C21.3137 5.5 24 8.18629 24 11.5V16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                    <rect x="8.5" y="15.5" width="19" height="14.5" rx="4.5" fill="currentColor"/>
+                    <g id="lock-keyhole-group">
+                        <circle cx="18" cy="21.5" r="1.8" fill="#FFFFFF"/>
+                        <path d="M18 23.2V25.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <path id="lock-unlocked-check" class="hidden" d="M14.2 22.8L16.8 25.4L22 20.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <div class="space-y-2 w-full">
+                <h2 data-i18n="pinEnterTitle" class="text-base font-extrabold text-slate-800">أدخل رمز الدخول المكون من <span class="tabular-nums">4</span> أرقام</h2>
+
+                <div id="pin-dots-container" class="flex items-center justify-center gap-4 pt-2 pb-1" dir="ltr">
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white transition-all duration-150"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white transition-all duration-150"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white transition-all duration-150"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white transition-all duration-150"></span>
+                </div>
+
+                <p id="pin-error-msg" class="text-xs font-extrabold text-rose-600 min-h-[18px]"></p>
+                <div id="pin-lockout-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-extrabold text-rose-700">
+                    <span data-i18n="pinLockoutPrefix">تم قفل المحاولات مؤقتاً — انتظر</span> <span id="pin-lockout-seconds" class="tabular-nums">30</span> <span data-i18n="pinLockoutSuffix">ثانية</span>
+                </div>
+            </div>
+
+            <div id="pin-keypad-grid" class="grid grid-cols-3 gap-3 w-full pt-1" dir="ltr">
+                <button type="button" data-pin-digit="1" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">1</button>
+                <button type="button" data-pin-digit="2" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">2</button>
+                <button type="button" data-pin-digit="3" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">3</button>
+                <button type="button" data-pin-digit="4" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">4</button>
+                <button type="button" data-pin-digit="5" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">5</button>
+                <button type="button" data-pin-digit="6" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">6</button>
+                <button type="button" data-pin-digit="7" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">7</button>
+                <button type="button" data-pin-digit="8" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">8</button>
+                <button type="button" data-pin-digit="9" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">9</button>
+                <button type="button" data-pin-action="clear" data-i18n="pinClearBtn" class="pin-keypad-btn h-14 rounded-2xl text-xs font-extrabold text-rose-600 flex items-center justify-center">مسح</button>
+                <button type="button" data-pin-digit="0" class="pin-keypad-btn h-14 rounded-2xl text-xl font-black text-slate-800 tabular-nums flex items-center justify-center">0</button>
+                <button type="button" data-pin-action="backspace" aria-label="حذف" class="pin-keypad-btn h-14 rounded-2xl text-lg font-extrabold text-slate-700 flex items-center justify-center">
+                    <i class="ph-bold ph-backspace pointer-events-none"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. APP SHELL (هيكل التطبيق الرئيسي) ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row pb-24 md:pb-6">
+
+        <!-- Desktop Sidebar -->
+        <aside id="desktop-sidebar" class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 z-30 bg-white/95 backdrop-blur-xl border-l border-slate-200/80 p-5 justify-between">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between px-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+                            <i class="ph-bold ph-wallet text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-black text-slate-900 leading-none" dir="ltr">FLOW OUT</h1>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span data-i18n="brandTagline" class="text-[11px] font-bold text-emerald-700">الإدارة الذكية</span>
+                                <span class="cloud-sync-pill inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-extrabold">
+                                    <span class="cloud-sync-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="cloud-sync-label">...</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="space-y-1.5">
+                    <button type="button" onclick="switchPage('dashboard')" data-page="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        <span class="flex items-center gap-3"><i class="ph-fill ph-squares-four text-lg"></i> <span data-i18n="navHome">الرئيسية</span></span>
+                    </button>
+                    <button type="button" onclick="switchPage('settings')" data-page="settings" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100/80 transition">
+                        <span class="flex items-center gap-3"><i class="ph-bold ph-gear text-lg"></i> <span data-i18n="navSettings">الإعدادات</span></span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="toggleLanguage()" class="lang-toggle-btn py-2.5 rounded-2xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-black flex items-center justify-center transition">EN</button>
+                    <button type="button" onclick="toggleTheme()" class="theme-toggle-btn py-2.5 rounded-2xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-base flex items-center justify-center transition">
+                        <i class="ph-bold ph-moon"></i>
+                    </button>
+                </div>
+                <button type="button" onclick="lockApp()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-extrabold transition">
+                    <i class="ph-bold ph-lock-simple text-base"></i>
+                    <span data-i18n="lockAppBtn">قفل التطبيق</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-content-area" class="flex-1 md:mr-64 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 max-w-5xl mx-auto w-full space-y-5">
+
+            <!-- Top Mobile Header -->
+            <header class="md:hidden daylight-card rounded-3xl px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+                        <i class="ph-bold ph-wallet text-xl"></i>
+                    </div>
+                    <div class="text-start">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-base font-black text-slate-900 leading-none" dir="ltr">FLOW OUT</h1>
+                            <span class="cloud-sync-pill inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-extrabold">
+                                <span class="cloud-sync-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                <span class="cloud-sync-label">...</span>
+                            </span>
+                        </div>
+                        <p id="mobile-page-title" class="text-[11px] font-bold text-emerald-700 mt-0.5">الرئيسية</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleLanguage()" aria-label="Switch Language" class="lang-toggle-btn w-10 h-10 rounded-2xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-black flex items-center justify-center transition">
+                        EN
+                    </button>
+                    <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="theme-toggle-btn w-10 h-10 rounded-2xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-lg flex items-center justify-center transition">
+                        <i class="ph-bold ph-moon"></i>
+                    </button>
+                    <button type="button" onclick="lockApp()" aria-label="قفل التطبيق" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 flex items-center justify-center transition">
+                        <i class="ph-bold ph-lock-simple text-lg"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ==================== PAGE 1: HOME / DASHBOARD ==================== -->
+            <section id="page-dashboard" class="page-section space-y-5">
+
+                <!-- 1. السنوات والشهور المستقلة -->
+                <div class="daylight-card rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-calendar-blank text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 data-i18n="yearsMonthsTitle" class="text-base sm:text-lg font-extrabold text-slate-900">السنوات والشهور المستقلة</h2>
+                                <p data-i18n="yearsMonthsSubtitle" class="text-xs text-slate-500">كل شهر ميلادي مستقل تماماً براتبه وقوائمه وميزانياته</p>
+                            </div>
+                        </div>
+
+                        <div id="year-selector-container" class="flex flex-wrap items-center gap-2"></div>
+                    </div>
+
+                    <div id="months-section-wrapper" class="hidden space-y-3 pt-1 border-t border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700"><span data-i18n="chooseMonthInYear">اختر الشهر في سنة</span> <span id="selected-year-label" class="tabular-nums text-emerald-700"></span>:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="active-period-badge" class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-extrabold text-emerald-700 tabular-nums"></span>
+                                <div class="hidden sm:flex items-center gap-1">
+                                    <button type="button" onclick="scrollMonthsStrip(180)" aria-label="السابق" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                                        <i class="ph-bold ph-caret-right text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="scrollMonthsStrip(-180)" aria-label="التالي" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                                        <i class="ph-bold ph-caret-left text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="months-grid-container" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 scroll-smooth"></div>
+                    </div>
+                </div>
+
+                <!-- 2. بطاقة الدخل الشهري المستقل + ملخص الميزانية -->
+                <div id="income-summary-card" class="hidden daylight-card rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+                                <i class="ph-bold ph-coins text-2xl"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span data-i18n="monthlyIncomeLabel" class="text-xs sm:text-sm font-extrabold text-slate-600">الدخل الشهري</span>
+                                    <span id="income-period-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-extrabold text-slate-600 tabular-nums"></span>
+                                </div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="monthly-income-display" class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">0</span>
+                                    <span data-i18n="currencySymbol" class="text-xs font-extrabold text-emerald-700">ر.س</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openIncomeModal()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition">
+                            <i class="ph-bold ph-pencil-simple text-base"></i>
+                            <span data-i18n="setEditIncomeBtn">تحديد / تعديل الدخل</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-center">
+                        <div class="rounded-2xl bg-slate-50/90 p-2.5 border border-slate-200/60">
+                            <span data-i18n="totalBudgetedLabel" class="text-[11px] font-bold text-slate-500 block">إجمالي المخصص</span>
+                            <span id="summary-total-budgeted" class="text-sm sm:text-base font-black text-slate-900 tabular-nums">0</span>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50/90 p-2.5 border border-slate-200/60">
+                            <span data-i18n="totalSpentLabel" class="text-[11px] font-bold text-slate-500 block">إجمالي المصروف</span>
+                            <span id="summary-total-spent" class="text-sm sm:text-base font-black text-rose-600 tabular-nums">0</span>
+                        </div>
+                        <div class="rounded-2xl bg-emerald-50/70 p-2.5 border border-emerald-200/60">
+                            <span data-i18n="incomeRemainingLabel" class="text-[11px] font-bold text-emerald-800 block">المتبقي من الدخل</span>
+                            <span id="summary-income-remaining" class="text-sm sm:text-base font-black text-emerald-700 tabular-nums">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. قسم قوائم الشهر والبادجت -->
+                <div id="lists-section-wrapper" class="hidden space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <h2 data-i18n="monthListsTitle" class="text-base sm:text-lg font-black text-slate-900">قوائم الشهر والبادجت</h2>
+                            <span id="lists-period-pill" class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-600 tabular-nums"></span>
+                            <span id="lists-count-badge" class="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-black flex items-center justify-center tabular-nums">0</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openCopyPreviousListsModal()" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+                                <i class="ph-bold ph-copy text-sm text-emerald-600"></i>
+                                <span data-i18n="copyPrevListsBtn">نسخ قوائم الشهر السابق</span>
+                            </button>
+                            <button type="button" onclick="openListModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 transition">
+                                <i class="ph-bold ph-plus text-sm"></i>
+                                <span data-i18n="addListBtn">إضافة قائمة</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="lists-grid-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                </div>
+
+                <!-- حالة البدء الصفرية عندما لا توجد سنوات أو شهور بعد -->
+                <div id="empty-zero-state-card" class="daylight-card rounded-3xl p-8 sm:p-10 text-center space-y-4 border border-dashed border-slate-200">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center mx-auto">
+                        <i class="ph-bold ph-calendar-plus text-2xl"></i>
+                    </div>
+                    <div class="space-y-1 max-w-md mx-auto">
+                        <h3 data-i18n="zeroStateTitle" class="text-base sm:text-lg font-black text-slate-900">لا توجد سنوات أو شهور مضافة بعد</h3>
+                        <p data-i18n="zeroStateDesc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">النظام مصفّر بالكامل حالياً بدون أي إدخالات. ابدأ بإضافة سنة جديدة لاختيار الشهور وإدارة الدخل والقوائم والمصروفات.</p>
+                    </div>
+                    <button type="button" onclick="openAddYearModal()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md shadow-emerald-600/20 transition">
+                        <i class="ph-bold ph-plus text-base"></i>
+                        <span data-i18n="addFirstYearBtn">إضافة سنة جديدة</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 2: SETTINGS (صفحة الإعدادات) ==================== -->
+            <section id="page-settings" class="page-section hidden space-y-4">
+
+                <!-- 1. تغيير رمز الدخول (PIN) -->
+                <div class="daylight-card rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="ph-bold ph-shield-check text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 data-i18n="changePinTitle" class="font-extrabold text-base text-slate-900">تغيير رمز الدخول (PIN)</h3>
+                            <p data-i18n="changePinSubtitle" class="text-xs text-slate-500">أدخل الرمز الحالي ثم الرمز الجديد المكون من <span class="tabular-nums font-bold">4</span> أرقام إنجليزية</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label data-i18n="currentPinLabel" class="text-[11px] font-extrabold text-slate-600 block mb-1">الرمز الحالي (<span class="tabular-nums">4</span> أرقام)</label>
+                            <input type="password" id="current-pin-input" maxlength="4" inputmode="numeric" placeholder="••••" dir="ltr" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center text-lg font-black tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label data-i18n="newPinLabel" class="text-[11px] font-extrabold text-slate-600 block mb-1">الرمز الجديد (<span class="tabular-nums">4</span> أرقام)</label>
+                            <input type="password" id="new-pin-input" maxlength="4" inputmode="numeric" placeholder="••••" dir="ltr" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center text-lg font-black tracking-widest tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="updateAppPin()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-check-circle text-base"></i>
+                        <span data-i18n="savePinBtn">حفظ وتحديث رمز الدخول</span>
+                    </button>
+                </div>
+
+                <!-- 2. النسخ الاحتياطي والاستعادة المزدوجة (بدون رمز PIN) -->
+                <div class="daylight-card rounded-3xl p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-cloud-arrow-up text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 data-i18n="backupTitle" class="font-extrabold text-base text-slate-900">النسخ الاحتياطي والاستعادة</h3>
+                                <p data-i18n="backupSubtitle" class="text-xs text-slate-500">يتم استبعاد رمز <span dir="ltr" class="font-bold">PIN</span> من النسخة تلقائياً لحماية خصوصيتك</p>
+                            </div>
+                        </div>
+                        <span id="last-backup-badge" class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-600 tabular-nums self-start sm:self-center">لم يتم النسخ بعد</span>
+                    </div>
+
+                    <div id="backup-reminder-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200/90 p-3 flex items-center gap-2.5 text-amber-800">
+                        <i class="ph-bold ph-bell-ringing text-lg text-amber-600 shrink-0"></i>
+                        <p id="backup-reminder-text" class="text-xs font-extrabold leading-relaxed"></p>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                                <i class="ph-bold ph-file-code text-emerald-600 text-base"></i>
+                                <span data-i18n="jsonBackupTitle">النسخ عبر ملف (JSON)</span>
+                            </span>
+                            <span data-i18n="jsonBackupHint" class="text-[11px] font-bold text-slate-400">مناسب للحفظ في الملفات</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="exportBackupJsonFile()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+                                <i class="ph-bold ph-download-simple text-base"></i>
+                                <span data-i18n="saveBackupFileBtn">حفظ نسخة احتياطية</span>
+                            </button>
+                            <button type="button" onclick="triggerImportJsonFile()" class="py-3 px-4 rounded-2xl bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                                <i class="ph-bold ph-upload-simple text-base text-emerald-600"></i>
+                                <span data-i18n="restoreFromFileBtn">استعادة من ملف</span>
+                            </button>
+                            <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" onchange="handleBackupFileSelected(event)">
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                                <i class="ph-bold ph-clipboard-text text-emerald-600 text-base"></i>
+                                <span data-i18n="textBackupTitle">النسخ النصي السريع (للملاحظات)</span>
+                            </span>
+                            <button type="button" onclick="copyBackupCodeToClipboard()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="ph-bold ph-copy"></i>
+                                <span data-i18n="copyBackupCodeBtn">نسخ كود النسخة الاحتياطية</span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <textarea id="restore-code-input" rows="2" dir="ltr" placeholder="ألصق كود النسخة الاحتياطية هنا لاستعادته..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                            <button type="button" onclick="previewRestoreFromCode()" class="w-full py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-bold ph-arrow-counter-clockwise text-sm"></i>
+                                <span data-i18n="previewCodeRestoreBtn">فحص ومعاينة الكود للاسترجاع</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation Bar (Mobile) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-4 py-2 flex items-center justify-around shadow-[0_-6px_24px_rgba(15,23,42,0.06)]">
+            <button type="button" onclick="switchPage('dashboard')" data-page="dashboard" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-emerald-700 font-extrabold transition">
+                <i class="ph-fill ph-squares-four text-xl"></i>
+                <span data-i18n="navHome" class="text-[11px]">الرئيسية</span>
+            </button>
+            <button type="button" onclick="switchPage('settings')" data-page="settings" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-slate-500 font-bold transition">
+                <i class="ph-bold ph-gear text-xl"></i>
+                <span data-i18n="navSettings" class="text-[11px]">الإعدادات</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== MODALS (النوافذ المنبثقة) ==================== -->
+
+    <!-- 1. نافذة تحديد / تعديل الدخل الشهري -->
+    <div id="income-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 data-i18n="monthlyIncomeLabel" class="text-lg font-extrabold text-slate-900">الدخل الشهري</h3>
+                    <p id="income-modal-period" class="text-xs font-bold text-emerald-700 tabular-nums"></p>
+                </div>
+                <button type="button" onclick="closeIncomeModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div>
+                <label data-i18n="incomeAmountInputLabel" class="text-xs font-extrabold text-slate-600 block mb-1.5">المبلغ بالريال السعودي (ر.س)</label>
+                <input type="text" inputmode="decimal" id="income-input" placeholder="0.00" dir="ltr" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-2xl font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="saveMonthlyIncome()" data-i18n="saveIncomeBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">حفظ الدخل</button>
+                <button type="button" onclick="closeIncomeModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. نافذة إضافة / تعديل قائمة -->
+    <div id="list-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 id="list-modal-title" class="text-lg font-extrabold text-slate-900">إضافة قائمة جديدة</h3>
+                    <p id="list-modal-period" class="text-xs font-bold text-emerald-700 tabular-nums"></p>
+                </div>
+                <button type="button" onclick="closeListModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="edit-list-id">
+
+            <div class="space-y-3">
+                <div>
+                    <label data-i18n="listNameLabel" class="text-xs font-extrabold text-slate-600 block mb-1">اسم القائمة</label>
+                    <input type="text" id="list-name-input" placeholder="مثال: المقاضي، البنزين، المطاعم..." class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label data-i18n="listBudgetLabel" class="text-xs font-extrabold text-slate-600 block mb-1">البادجت المخصص (ر.س)</label>
+                        <input type="text" inputmode="decimal" id="list-budget-input" placeholder="0" dir="ltr" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label data-i18n="listCardLabel" class="text-xs font-extrabold text-slate-600 block mb-1">آخر 4 أرقام للبطاقة / المصدر</label>
+                        <input type="text" id="list-card-input" maxlength="4" inputmode="numeric" placeholder="0000" dir="ltr" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label data-i18n="listColorLabel" class="text-xs font-extrabold text-slate-600 block mb-1.5">لون القائمة المميز</label>
+                    <div id="list-color-picker" class="flex items-center gap-2.5 flex-wrap"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="button" onclick="saveListModal()" data-i18n="saveListBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">حفظ القائمة</button>
+                <button type="button" onclick="closeListModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. نافذة تفاصيل القائمة + تسجيل عملية وحذف مصروف -->
+    <div id="list-details-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="detail-list-color-dot" class="w-4 h-10 rounded-full bg-emerald-600 shrink-0"></span>
+                    <div>
+                        <h3 id="detail-list-name" class="text-lg font-black text-slate-900"></h3>
+                        <p id="detail-list-meta" class="text-xs font-bold text-slate-500 tabular-nums"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="detail-edit-list-btn" title="تعديل القائمة" class="p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition">
+                        <i class="ph-bold ph-pencil-simple"></i>
+                    </button>
+                    <button type="button" id="detail-delete-list-btn" title="حذف القائمة" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">
+                        <i class="ph-bold ph-trash"></i>
+                    </button>
+                    <button type="button" onclick="closeListDetailsModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 text-center">
+                <div>
+                    <span data-i18n="budgetShortLabel" class="text-[11px] font-bold text-slate-500 block">البادجت</span>
+                    <span id="detail-budget-val" class="text-sm sm:text-base font-black text-slate-900 tabular-nums">0</span>
+                </div>
+                <div class="border-x border-slate-200">
+                    <span data-i18n="spentShortLabel" class="text-[11px] font-bold text-slate-500 block">المخصوم</span>
+                    <span id="detail-spent-val" class="text-sm sm:text-base font-black text-rose-600 tabular-nums">0</span>
+                </div>
+                <div>
+                    <span data-i18n="remainingShortLabel" class="text-[11px] font-bold text-slate-500 block">المتبقي</span>
+                    <span id="detail-remaining-val" class="text-sm sm:text-base font-black text-emerald-700 tabular-nums">0</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs sm:text-sm font-black text-emerald-900 flex items-center gap-1.5">
+                        <i class="ph-bold ph-plus-circle text-emerald-600 text-base"></i>
+                        <span data-i18n="addTxToListTitle">تسجيل عملية جديدة على القائمة</span>
+                    </h4>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1">
+                            <i class="ph-bold ph-chat-text text-emerald-600"></i>
+                            <span data-i18n="pasteSmsOptionalLabel">نسخ / لصق رسالة SMS البنك (اختياري)</span>
+                        </label>
+                        <button type="button" onclick="pasteBankSmsIntoModal()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-700 flex items-center gap-1 transition">
+                            <i class="ph-bold ph-clipboard-text"></i>
+                            <span data-i18n="pasteAutoExtractBtn">لصق واستخراج تلقائي</span>
+                        </button>
+                    </div>
+                    <textarea id="detail-tx-sms-input" rows="2" oninput="onDetailSmsInputChange()" placeholder="ألصق رسالة البنك هنا وسيتم استخراج المبلغ والمتجر تلقائياً..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                    <p id="detail-sms-parse-hint" class="text-[11px] font-bold text-emerald-700 hidden"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label data-i18n="deductedAmountLabel" class="text-[11px] font-extrabold text-slate-600 block mb-1">المبلغ المخصوم (ر.س)</label>
+                        <input type="text" inputmode="decimal" id="detail-tx-amount" placeholder="0.00" dir="ltr" class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-sm font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label data-i18n="merchantDescLabel" class="text-[11px] font-extrabold text-slate-600 block mb-1">المتجر / الوصف</label>
+                        <input type="text" id="detail-tx-merchant" placeholder="مثال: بنده، محطة..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+
+                <button type="button" onclick="addTransactionToActiveList()" data-i18n="deductAndSaveTxBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                    خصم من البادجت وحفظ العملية
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <h4 data-i18n="listTransactionsTitle" class="text-xs font-extrabold text-slate-700">عمليات هذه القائمة</h4>
+                <div id="detail-list-transactions" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. نافذة معاينة وتأكيد نسخ قوائم الشهر السابق -->
+    <div id="copy-prev-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 data-i18n="copyPrevListsBtn" class="text-lg font-extrabold text-slate-900">نسخ قوائم الشهر السابق</h3>
+                    <p id="copy-prev-subtitle" class="text-xs font-bold text-emerald-700 mt-0.5 tabular-nums"></p>
+                </div>
+                <button type="button" onclick="closeCopyPreviousListsModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+
+            <div id="copy-prev-preview-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="confirm-copy-prev-btn" onclick="confirmCopyPreviousLists()" data-i18n="confirmCopyListsBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">تأكيد ونسخ القوائم</button>
+                <button type="button" onclick="closeCopyPreviousListsModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة إضافة سنة جديدة -->
+    <div id="add-year-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 data-i18n="addYearTitle" class="text-lg font-extrabold text-slate-900">إضافة سنة جديدة</h3>
+                    <p data-i18n="addYearSubtitle" class="text-xs text-slate-500">تُنشأ بداخلها <span class="tabular-nums font-bold">12</span> شهراً ميلادياً مستقلاً تلقائياً</p>
+                </div>
+                <button type="button" onclick="closeAddYearModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div>
+                <label data-i18n="gregorianYearLabel" class="text-xs font-extrabold text-slate-600 block mb-1.5">السنة الميلادية (<span class="tabular-nums">4</span> أرقام إنجليزية)</label>
+                <input type="text" inputmode="numeric" maxlength="4" id="new-year-input" placeholder="2026" dir="ltr" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xl font-black text-center tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="saveNewYearModal()" data-i18n="addYearActionBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">إضافة السنة</button>
+                <button type="button" onclick="closeAddYearModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. نافذة تأكيد حذف سنة أو قائمة -->
+    <div id="confirm-action-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning text-xl"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">تأكيد الحذف</h3>
+                    <p id="confirm-modal-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="confirm-modal-yes-btn" data-i18n="confirmDeleteBtn" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm transition">تأكيد الحذف</button>
+                <button type="button" onclick="closeConfirmActionModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. نافذة معاينة وتأكيد استعادة النسخة الاحتياطية -->
+    <div id="restore-preview-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+                        <i class="ph-bold ph-database text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="restorePreviewTitle" class="text-lg font-extrabold text-slate-900">معاينة النسخة الاحتياطية</h3>
+                        <p id="restore-preview-date" class="text-xs font-bold text-emerald-700 tabular-nums"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRestorePreviewModal()" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center">
+                <div>
+                    <span data-i18n="yearsCountLabel" class="text-[11px] font-bold text-slate-500 block">السنوات</span>
+                    <span id="restore-count-years" class="text-lg font-black text-slate-900 tabular-nums">0</span>
+                </div>
+                <div class="border-x border-slate-200">
+                    <span data-i18n="listsCountLabel" class="text-[11px] font-bold text-slate-500 block">القوائم</span>
+                    <span id="restore-count-lists" class="text-lg font-black text-emerald-700 tabular-nums">0</span>
+                </div>
+                <div>
+                    <span data-i18n="txsCountLabel" class="text-[11px] font-bold text-slate-500 block">العمليات</span>
+                    <span id="restore-count-txs" class="text-lg font-black text-slate-900 tabular-nums">0</span>
+                </div>
+            </div>
+
+            <div data-i18n="restoreWarningNote" class="rounded-2xl bg-amber-50 border border-amber-200/80 p-3 text-xs font-bold text-amber-800 leading-relaxed">
+                سيتم استبدال البيانات الحالية ببيانات هذه النسخة مع الإبقاء على رمز الدخول (<span dir="ltr">PIN</span>) الحالي لجهازك دون تغيير.
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="confirmApplyBackupRestore()" data-i18n="confirmReplaceBtn" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">تأكيد الاستبدال</button>
+                <button type="button" onclick="closeRestorePreviewModal()" data-i18n="cancelBtn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+    <!-- ==================== FIREBASE CLOUD SYNC ENGINE (ESM MODULE) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import {
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXf4YAzGoxmu7CjPAZ-KYUPcP-p_fENeg",
+            authDomain: "flow-out-app.firebaseapp.com",
+            projectId: "flow-out-app",
+            storageBucket: "flow-out-app.firebasestorage.app",
+            messagingSenderId: "535086817303",
+            appId: "1:535086817303:web:063d773bc285df5165fc52",
+            measurementId: "G-7741LXQJSP"
+        };
+
+        const VAULT_COLLECTION = "flow_out_vault";
+        const VAULT_KEY = "abdulrahman_vault_948271";
+
+        let vaultDocRef = null;
+        let isCloudReady = false;
+        let isApplyingRemote = false;
+        let pendingPushTimer = null;
+        let lastLocalMutationTs = Number(localStorage.getItem('flowout_last_mutation_ts') || 0);
+
+        function updateSyncBadge(status) {
+            window.__cloudSyncStatus = status;
+            const dots = document.querySelectorAll('.cloud-sync-dot');
+            const pills = document.querySelectorAll('.cloud-sync-pill');
+            const labels = document.querySelectorAll('.cloud-sync-label');
+            const isEn = (localStorage.getItem('flowout_lang_v1') === 'en');
+
+            dots.forEach(dot => {
+                dot.className = 'cloud-sync-dot w-1.5 h-1.5 rounded-full transition-colors ' + (
+                    status === 'synced' ? 'bg-emerald-500' :
+                    status === 'syncing' ? 'bg-sky-500 animate-pulse' :
+                    'bg-amber-500'
+                );
+            });
+
+            pills.forEach(pill => {
+                pill.className = 'cloud-sync-pill inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold transition-colors ' + (
+                    status === 'synced' ? 'bg-emerald-50 text-emerald-700' :
+                    status === 'syncing' ? 'bg-sky-50 text-sky-700' :
+                    'bg-amber-50 text-amber-700'
+                );
+            });
+
+            labels.forEach(lbl => {
+                if (status === 'synced') lbl.textContent = isEn ? 'Synced' : 'متزامن';
+                else if (status === 'syncing') lbl.textContent = isEn ? 'Syncing' : 'مزامنة';
+                else lbl.textContent = isEn ? 'Offline' : 'محلي';
+            });
+        }
+
+        window.refreshCloudSyncBadge = () => {
+            updateSyncBadge(window.__cloudSyncStatus || 'offline');
+        };
+
+        async function pushFullVaultToCloud(forceImmediate = false) {
+            if (!isCloudReady || isApplyingRemote || !vaultDocRef) return;
+            const runPush = async () => {
+                try {
+                    updateSyncBadge('syncing');
+                    const currentState = window.getFlowOutState ? window.getFlowOutState() : null;
+                    if (!currentState) return;
+
+                    const pin = localStorage.getItem('flowout_pin') || '1234';
+                    const pinUpdatedAt = Number(localStorage.getItem('flowout_pin_updated_at_v1') || 0);
+                    const pinDirty = localStorage.getItem('flowout_pin_dirty_v1') === '1';
+                    const theme = localStorage.getItem('flowout_theme_v1') || 'light';
+                    const lang = localStorage.getItem('flowout_lang_v1') || 'ar';
+                    const nowTs = Date.now();
+                    lastLocalMutationTs = nowTs;
+                    localStorage.setItem('flowout_last_mutation_ts', String(nowTs));
+
+                    await setDoc(vaultDocRef, {
+                        years: currentState.years,
+                        selectedYear: currentState.selectedYear,
+                        selectedMonth: currentState.selectedMonth,
+                        monthlyData: currentState.monthlyData,
+                        preferences: {
+                            pin: pin,
+                            pinUpdatedAt: pinUpdatedAt || nowTs,
+                            theme: theme,
+                            lang: lang
+                        },
+                        updatedAt: nowTs
+                    }, { merge: true });
+
+                    if (pinDirty) {
+                        localStorage.removeItem('flowout_pin_dirty_v1');
+                    }
+                    updateSyncBadge('synced');
+                } catch (err) {
+                    console.warn('Cloud push deferred (offline/retry):', err);
+                    updateSyncBadge('offline');
+                }
+            };
+
+            if (pendingPushTimer) clearTimeout(pendingPushTimer);
+            if (forceImmediate) {
+                await runPush();
+            } else {
+                pendingPushTimer = setTimeout(runPush, 350);
+            }
+        }
+
+        window.syncFlowOutToCloud = (immediate = false) => {
+            pushFullVaultToCloud(immediate);
+        };
+
+        function applyRemoteVaultData(remoteData) {
+            if (!remoteData || typeof remoteData !== 'object') return;
+            const remoteUpdatedAt = Number(remoteData.updatedAt) || 0;
+            const remotePinTs = Number(remoteData.preferences && remoteData.preferences.pinUpdatedAt) || 0;
+            const localPinTs = Number(localStorage.getItem('flowout_pin_updated_at_v1') || 0);
+            const pinDirty = localStorage.getItem('flowout_pin_dirty_v1') === '1';
+
+            if (remoteUpdatedAt && remoteUpdatedAt <= lastLocalMutationTs && (!remotePinTs || remotePinTs <= localPinTs)) {
+                return;
+            }
+
+            isApplyingRemote = true;
+            try {
+                if (remoteUpdatedAt && remoteUpdatedAt > lastLocalMutationTs) {
+                    lastLocalMutationTs = remoteUpdatedAt;
+                    localStorage.setItem('flowout_last_mutation_ts', String(remoteUpdatedAt));
+                }
+
+                if (remoteData.preferences && typeof remoteData.preferences === 'object') {
+                    const prefs = remoteData.preferences;
+                    if (typeof window.__flowoutApplyRemoteVault === 'function') {
+                        window.__flowoutApplyRemoteVault({ preferences: prefs });
+                    } else if (prefs.pin && /^\d{4}$/.test(String(prefs.pin)) && !pinDirty && remotePinTs > localPinTs) {
+                        localStorage.setItem('flowout_pin', String(prefs.pin));
+                        localStorage.setItem('flowout_pin_updated_at_v1', String(remotePinTs));
+                    }
+                }
+
+                if (remoteData.years && typeof remoteData.years === 'object' && remoteData.monthlyData && typeof window.applyCloudStateSnapshot === 'function') {
+                    window.applyCloudStateSnapshot({
+                        years: remoteData.years,
+                        selectedYear: remoteData.selectedYear,
+                        selectedMonth: remoteData.selectedMonth,
+                        monthlyData: remoteData.monthlyData
+                    });
+                }
+            } finally {
+                isApplyingRemote = false;
+            }
+        }
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+            });
+            vaultDocRef = doc(db, VAULT_COLLECTION, VAULT_KEY);
+
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) return;
+                isCloudReady = true;
+
+                try {
+                    const initialSnap = await getDoc(vaultDocRef);
+                    if (initialSnap.exists()) {
+                        const cloudDoc = initialSnap.data();
+                        const cloudTs = Number(cloudDoc.updatedAt) || 0;
+                        const hasLocalData = Boolean(localStorage.getItem('flowout_daylight_state_v1'));
+                        const pinDirty = localStorage.getItem('flowout_pin_dirty_v1') === '1';
+
+                        if (!hasLocalData || cloudTs > lastLocalMutationTs) {
+                            applyRemoteVaultData(cloudDoc);
+                        } else if (lastLocalMutationTs > cloudTs || pinDirty) {
+                            await pushFullVaultToCloud(true);
+                        }
+                    } else {
+                        await pushFullVaultToCloud(true);
+                    }
+
+                    updateSyncBadge('synced');
+
+                    onSnapshot(vaultDocRef, (snapshot) => {
+                        if (!snapshot.exists()) return;
+                        updateSyncBadge('synced');
+                        if (snapshot.metadata.hasPendingWrites) return;
+                        applyRemoteVaultData(snapshot.data());
+                    }, (err) => {
+                        console.warn('Snapshot listener paused:', err);
+                        updateSyncBadge('offline');
+                    });
+                } catch (err) {
+                    console.warn('Initial cloud sync check offline:', err);
+                    updateSyncBadge('offline');
+                }
+            });
+
+            signInAnonymously(auth).catch((err) => {
+                console.warn('Anonymous auth waiting for network:', err);
+                updateSyncBadge('offline');
+            });
+
+            window.addEventListener('online', () => {
+                if (isCloudReady) pushFullVaultToCloud(true);
+            });
+            window.addEventListener('offline', () => {
+                updateSyncBadge('offline');
+            });
+        } catch (err) {
+            console.warn('Firebase offline fallback active:', err);
+            updateSyncBadge('offline');
+        }
+    </script>
+
+    <script>
+        // ==================== 0. THEME (DARK/LIGHT) & LANGUAGE (AR/EN) ====================
+        const THEME_STORAGE_KEY = 'flowout_theme_v1';
+        const LANG_STORAGE_KEY = 'flowout_lang_v1';
+
+        let currentTheme = 'light';
+        let currentLang = 'ar';
+        let activePageName = 'dashboard';
+
+        const I18N_DICT = {
+            ar: {
+                pageTitle: 'FLOW OUT — الإدارة المالية الشخصية الذكية',
+                langToggleText: 'EN',
+                pinGateSubtitle: 'بوابة الحماية الشخصية',
+                pinEnterTitle: 'أدخل رمز الدخول المكون من <span class="tabular-nums">4</span> أرقام',
+                pinLockoutPrefix: 'تم قفل المحاولات مؤقتاً — انتظر',
+                pinLockoutSuffix: 'ثانية',
+                pinClearBtn: 'مسح',
+                brandTagline: 'الإدارة الذكية',
+                navHome: 'الرئيسية',
+                navSettings: 'الإعدادات',
+                lockAppBtn: 'قفل التطبيق',
+                yearsMonthsTitle: 'السنوات والشهور المستقلة',
+                yearsMonthsSubtitle: 'كل شهر ميلادي مستقل تماماً براتبه وقوائمه وميزانياته',
+                chooseMonthInYear: 'اختر الشهر في سنة',
+                independentSuffix: 'مستقل',
+                yearBtnShort: 'سنة',
+                zeroStateTitle: 'لا توجد سنوات أو شهور مضافة بعد',
+                zeroStateDesc: 'النظام مصفّر بالكامل حالياً بدون أي إدخالات. ابدأ بإضافة سنة جديدة لاختيار الشهور وإدارة الدخل والقوائم والمصروفات.',
+                addFirstYearBtn: 'إضافة سنة جديدة',
+                monthlyIncomeLabel: 'الدخل الشهري',
+                currencySymbol: 'ر.س',
+                setEditIncomeBtn: 'تحديد / تعديل الدخل',
+                totalBudgetedLabel: 'إجمالي المخصص',
+                totalSpentLabel: 'إجمالي المصروف',
+                incomeRemainingLabel: 'المتبقي من الدخل',
+                monthListsTitle: 'قوائم الشهر والبادجت',
+                copyPrevListsBtn: 'نسخ قوائم الشهر السابق',
+                addListBtn: 'إضافة قائمة',
+                emptyListsTitle: 'لا توجد قوائم في',
+                emptyListsAfter: 'بعد',
+                emptyListsDesc: 'أضف قائمة مخصصة لهذا الشهر أو انسخ قوائم الشهر السابق بضغطة واحدة',
+                cardLabel: 'بطاقة',
+                opsSuffix: 'عمليات',
+                statusSafe: 'آمن',
+                statusWarn: 'تنبيه قرب النفاد',
+                statusOver: 'تجاوز البادجت',
+                spentLabelColon: 'المصروف: ',
+                remainingLabelColon: 'المتبقي: ',
+                changePinTitle: 'تغيير رمز الدخول (PIN)',
+                changePinSubtitle: 'أدخل الرمز الحالي ثم الرمز الجديد المكون من <span class="tabular-nums font-bold">4</span> أرقام إنجليزية',
+                currentPinLabel: 'الرمز الحالي (<span class="tabular-nums">4</span> أرقام)',
+                newPinLabel: 'الرمز الجديد (<span class="tabular-nums">4</span> أرقام)',
+                savePinBtn: 'حفظ وتحديث رمز الدخول',
+                backupTitle: 'النسخ الاحتياطي والاستعادة',
+                backupSubtitle: 'يتم استبعاد رمز <span dir="ltr" class="font-bold">PIN</span> من النسخة تلقائياً لحماية خصوصيتك',
+                notBackedUpYet: 'لم يتم النسخ بعد',
+                lastBackupPrefix: 'آخر نسخة:',
+                jsonBackupTitle: 'النسخ عبر ملف (JSON)',
+                jsonBackupHint: 'مناسب للحفظ في الملفات',
+                saveBackupFileBtn: 'حفظ نسخة احتياطية',
+                restoreFromFileBtn: 'استعادة من ملف',
+                textBackupTitle: 'النسخ النصي السريع (للملاحظات)',
+                copyBackupCodeBtn: 'نسخ كود النسخة الاحتياطية',
+                restoreCodePlaceholder: 'ألصق كود النسخة الاحتياطية هنا لاستعادته...',
+                previewCodeRestoreBtn: 'فحص ومعاينة الكود للاسترجاع',
+                incomeAmountInputLabel: 'المبلغ بالريال السعودي (ر.س)',
+                saveIncomeBtn: 'حفظ الدخل',
+                cancelBtn: 'إلغاء',
+                addNewListTitle: 'إضافة قائمة جديدة',
+                editListTitle: 'تعديل القائمة',
+                listNameLabel: 'اسم القائمة',
+                listNamePlaceholder: 'مثال: المقاضي، البنزين، المطاعم...',
+                listBudgetLabel: 'البادجت المخصص (ر.س)',
+                listCardLabel: 'آخر 4 أرقام للبطاقة / المصدر',
+                listColorLabel: 'لون القائمة المميز',
+                saveListBtn: 'حفظ القائمة',
+                smsPlaceholder: 'ألصق رسالة البنك هنا وسيتم استخراج المبلغ والمتجر تلقائياً...',
+                merchantPlaceholder: 'مثال: بنده، محطة...',
+                budgetShortLabel: 'البادجت',
+                spentShortLabel: 'المخصوم',
+                remainingShortLabel: 'المتبقي',
+                addTxToListTitle: 'تسجيل عملية جديدة على القائمة',
+                pasteSmsOptionalLabel: 'نسخ / لصق رسالة SMS البنك (اختياري)',
+                pasteAutoExtractBtn: 'لصق واستخراج تلقائي',
+                deductedAmountLabel: 'المبلغ المخصوم (ر.س)',
+                merchantDescLabel: 'المتجر / الوصف',
+                deductAndSaveTxBtn: 'خصم من البادجت وحفظ العملية',
+                listTransactionsTitle: 'عمليات هذه القائمة',
+                noListTransactions: 'لا توجد عمليات مسجلة على هذه القائمة بعد',
+                defaultPurchaseMerchant: 'عملية شراء',
+                confirmCopyListsBtn: 'تأكيد ونسخ القوائم',
+                addYearTitle: 'إضافة سنة جديدة',
+                addYearSubtitle: 'تُنشأ بداخلها <span class="tabular-nums font-bold">12</span> شهراً ميلادياً مستقلاً تلقائياً',
+                gregorianYearLabel: 'السنة الميلادية (<span class="tabular-nums">4</span> أرقام إنجليزية)',
+                addYearActionBtn: 'إضافة السنة',
+                confirmDeleteBtn: 'تأكيد الحذف',
+                restorePreviewTitle: 'معاينة النسخة الاحتياطية',
+                yearsCountLabel: 'السنوات',
+                listsCountLabel: 'القوائم',
+                txsCountLabel: 'العمليات',
+                restoreWarningNote: 'سيتم استبدال البيانات الحالية ببيانات هذه النسخة مع الإبقاء على رمز الدخول (<span dir="ltr">PIN</span>) الحالي لجهازك دون تغيير.',
+                confirmReplaceBtn: 'تأكيد الاستبدال'
+            },
+            en: {
+                pageTitle: 'FLOW OUT — Smart Personal Finance',
+                langToggleText: 'ع',
+                pinGateSubtitle: 'Personal Security Gate',
+                pinEnterTitle: 'Enter your <span class="tabular-nums">4</span>-digit PIN code',
+                pinLockoutPrefix: 'Attempts temporarily locked — wait',
+                pinLockoutSuffix: 'sec',
+                pinClearBtn: 'Clear',
+                brandTagline: 'Smart Finance',
+                navHome: 'Home',
+                navSettings: 'Settings',
+                lockAppBtn: 'Lock App',
+                yearsMonthsTitle: 'Independent Years & Months',
+                yearsMonthsSubtitle: 'Each Gregorian month has its own independent income, lists & budgets',
+                chooseMonthInYear: 'Select month in',
+                independentSuffix: 'Isolated',
+                yearBtnShort: 'Year',
+                zeroStateTitle: 'No years or months added yet',
+                zeroStateDesc: 'The app is completely zeroed out with no pre-populated entries. Add a year to select months and manage income, lists, and expenses.',
+                addFirstYearBtn: 'Add New Year',
+                monthlyIncomeLabel: 'Monthly Income',
+                currencySymbol: 'SAR',
+                setEditIncomeBtn: 'Set / Edit Income',
+                totalBudgetedLabel: 'Total Budgeted',
+                totalSpentLabel: 'Total Spent',
+                incomeRemainingLabel: 'Remaining Income',
+                monthListsTitle: 'Monthly Lists & Budgets',
+                copyPrevListsBtn: 'Copy Previous Month Lists',
+                addListBtn: 'Add List',
+                emptyListsTitle: 'No lists in',
+                emptyListsAfter: 'yet',
+                emptyListsDesc: 'Add a custom list for this month or copy previous month lists in one tap',
+                cardLabel: 'Card',
+                opsSuffix: 'txs',
+                statusSafe: 'Safe',
+                statusWarn: 'Near Limit',
+                statusOver: 'Over Budget',
+                spentLabelColon: 'Spent: ',
+                remainingLabelColon: 'Left: ',
+                changePinTitle: 'Change Access PIN',
+                changePinSubtitle: 'Enter current PIN then a new <span class="tabular-nums font-bold">4</span>-digit English PIN',
+                currentPinLabel: 'Current PIN (<span class="tabular-nums">4</span> digits)',
+                newPinLabel: 'New PIN (<span class="tabular-nums">4</span> digits)',
+                savePinBtn: 'Save & Update PIN',
+                backupTitle: 'Backup & Restore',
+                backupSubtitle: '<span dir="ltr" class="font-bold">PIN</span> is automatically excluded from backups for your security',
+                notBackedUpYet: 'Not backed up yet',
+                lastBackupPrefix: 'Last backup:',
+                jsonBackupTitle: 'File Backup (JSON)',
+                jsonBackupHint: 'Ideal for saving in Files',
+                saveBackupFileBtn: 'Save Backup File',
+                restoreFromFileBtn: 'Restore from File',
+                textBackupTitle: 'Quick Text Backup (For Notes)',
+                copyBackupCodeBtn: 'Copy Backup Code',
+                restoreCodePlaceholder: 'Paste your backup code here to restore...',
+                previewCodeRestoreBtn: 'Verify & Preview Code',
+                incomeAmountInputLabel: 'Amount in Saudi Riyals (SAR)',
+                saveIncomeBtn: 'Save Income',
+                cancelBtn: 'Cancel',
+                addNewListTitle: 'Add New List',
+                editListTitle: 'Edit List',
+                listNameLabel: 'List Name',
+                listNamePlaceholder: 'e.g. Groceries, Fuel, Dining...',
+                listBudgetLabel: 'Allocated Budget (SAR)',
+                listCardLabel: 'Last 4 Card Digits / Source',
+                listColorLabel: 'List Accent Color',
+                saveListBtn: 'Save List',
+                smsPlaceholder: 'Paste bank SMS here to auto-extract amount & merchant...',
+                merchantPlaceholder: 'e.g. Panda, Sascco...',
+                budgetShortLabel: 'Budget',
+                spentShortLabel: 'Spent',
+                remainingShortLabel: 'Remaining',
+                addTxToListTitle: 'Record New Expense on List',
+                pasteSmsOptionalLabel: 'Paste Bank SMS (Optional)',
+                pasteAutoExtractBtn: 'Paste & Auto-Extract',
+                deductedAmountLabel: 'Deducted Amount (SAR)',
+                merchantDescLabel: 'Merchant / Description',
+                deductAndSaveTxBtn: 'Deduct & Save Expense',
+                listTransactionsTitle: 'List Expenses',
+                noListTransactions: 'No expenses recorded on this list yet',
+                defaultPurchaseMerchant: 'Purchase',
+                confirmCopyListsBtn: 'Confirm & Copy Lists',
+                addYearTitle: 'Add New Year',
+                addYearSubtitle: 'Creates <span class="tabular-nums font-bold">12</span> independent Gregorian months automatically',
+                gregorianYearLabel: 'Gregorian Year (<span class="tabular-nums">4</span> English digits)',
+                addYearActionBtn: 'Add Year',
+                confirmDeleteBtn: 'Confirm Delete',
+                restorePreviewTitle: 'Backup Preview',
+                yearsCountLabel: 'Years',
+                listsCountLabel: 'Lists',
+                txsCountLabel: 'Expenses',
+                restoreWarningNote: 'Current data will be replaced by this backup while keeping your device <span dir="ltr">PIN</span> unchanged.',
+                confirmReplaceBtn: 'Confirm Replace'
+            }
+        };
+
+        function t(key) {
+            return (I18N_DICT[currentLang] && I18N_DICT[currentLang][key]) || I18N_DICT.ar[key] || key;
+        }
+
+        function initThemeAndLanguage() {
+            try {
+                const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+                currentTheme = savedTheme === 'dark' ? 'dark' : 'light';
+                const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+                currentLang = savedLang === 'en' ? 'en' : 'ar';
+            } catch (e) {}
+
+            applyTheme();
+            applyLanguage();
+        }
+
+        function applyTheme() {
+            const htmlEl = document.documentElement;
+            if (currentTheme === 'dark') {
+                htmlEl.classList.remove('light');
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+            }
+
+            document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+                btn.innerHTML = currentTheme === 'dark'
+                    ? '<i class="ph-bold ph-sun text-amber-400"></i>'
+                    : '<i class="ph-bold ph-moon"></i>';
+            });
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+            } catch (e) {}
+            applyTheme();
+            if (typeof window.syncFlowOutToCloud === 'function') window.syncFlowOutToCloud(false);
+        }
+
+        function applyLanguage() {
+            const htmlEl = document.documentElement;
+            const isEn = currentLang === 'en';
+            htmlEl.setAttribute('lang', isEn ? 'en' : 'ar');
+            htmlEl.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+            document.title = t('pageTitle');
+
+            document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+                btn.textContent = t('langToggleText');
+            });
+
+            const sidebar = document.getElementById('desktop-sidebar');
+            const mainArea = document.getElementById('main-content-area');
+            if (sidebar && mainArea) {
+                if (isEn) {
+                    sidebar.classList.remove('md:right-0', 'border-l');
+                    sidebar.classList.add('md:left-0', 'border-r');
+                    mainArea.classList.remove('md:mr-64');
+                    mainArea.classList.add('md:ml-64');
+                } else {
+                    sidebar.classList.remove('md:left-0', 'border-r');
+                    sidebar.classList.add('md:right-0', 'border-l');
+                    mainArea.classList.remove('md:ml-64');
+                    mainArea.classList.add('md:mr-64');
+                }
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.innerHTML = t(key);
+            });
+
+            const restoreArea = document.getElementById('restore-code-input');
+            if (restoreArea) restoreArea.placeholder = t('restoreCodePlaceholder');
+            const listNameInp = document.getElementById('list-name-input');
+            if (listNameInp) listNameInp.placeholder = t('listNamePlaceholder');
+            const detailSms = document.getElementById('detail-tx-sms-input');
+            if (detailSms) detailSms.placeholder = t('smsPlaceholder');
+            const detailMerch = document.getElementById('detail-tx-merchant');
+            if (detailMerch) detailMerch.placeholder = t('merchantPlaceholder');
+
+            const mobileTitle = document.getElementById('mobile-page-title');
+            if (mobileTitle) {
+                mobileTitle.textContent = activePageName === 'settings' ? t('navSettings') : t('navHome');
+            }
+
+            if (typeof window.refreshCloudSyncBadge === 'function') {
+                window.refreshCloudSyncBadge();
+            }
+
+            if (state) {
+                renderAll();
+                if (activeDetailListId) {
+                    openListDetailsModal(activeDetailListId);
+                }
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            try {
+                localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+            } catch (e) {}
+            applyLanguage();
+            if (typeof window.syncFlowOutToCloud === 'function') window.syncFlowOutToCloud(false);
+        }
+
+        // ==================== 1. ENGLISH DIGITS ENFORCEMENT (0-9 ONLY) ====================
+        function toEnglishDigits(input) {
+            if (input === null || input === undefined) return '';
+            return String(input)
+                .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+                .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+                .replace(/٫/g, '.')
+                .replace(/٬/g, '');
+        }
+
+        function sanitizeDecimalInput(val) {
+            const converted = toEnglishDigits(val).replace(/[^0-9.]/g, '');
+            const parts = converted.split('.');
+            if (parts.length <= 2) return converted;
+            return parts[0] + '.' + parts.slice(1).join('');
+        }
+
+        function sanitizeIntegerInput(val) {
+            return toEnglishDigits(val).replace(/[^0-9]/g, '');
+        }
+
+        function formatEnglishNumber(num) {
+            const n = Number(num) || 0;
+            const rounded = Math.round(n * 100) / 100;
+            return toEnglishDigits(rounded.toLocaleString('en-US', {
+                minimumFractionDigits: rounded % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            }));
+        }
+
+        function initGlobalEnglishDigitsListener() {
+            const integerIds = new Set(['list-card-input', 'new-year-input', 'current-pin-input', 'new-pin-input']);
+            const decimalIds = new Set(['income-input', 'list-budget-input', 'detail-tx-amount']);
+
+            document.addEventListener('input', (e) => {
+                const target = e.target;
+                if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+                const oldVal = target.value;
+                let nextVal = oldVal;
+
+                if (integerIds.has(target.id)) {
+                    nextVal = sanitizeIntegerInput(oldVal);
+                } else if (decimalIds.has(target.id)) {
+                    nextVal = sanitizeDecimalInput(oldVal);
+                } else {
+                    nextVal = toEnglishDigits(oldVal);
+                }
+
+                if (nextVal !== oldVal) {
+                    const pos = target.selectionStart;
+                    target.value = nextVal;
+                    if (typeof pos === 'number') {
+                        try { target.setSelectionRange(pos, pos); } catch (err) {}
+                    }
+                }
+            }, true);
+        }
+
+        // ==================== 2. CONSTANTS & STORAGE ====================
+        const PIN_STORAGE_KEY = 'flowout_pin';
+        const PIN_UPDATED_AT_KEY = 'flowout_pin_updated_at_v1';
+        const PIN_DIRTY_KEY = 'flowout_pin_dirty_v1';
+        const PIN_SECURITY_KEY = 'flowout_pin_security_v1';
+        const DATA_STORAGE_KEY = 'flowout_daylight_state_v1';
+        const LAST_BACKUP_META_KEY = 'flowout_last_backup_ts_v1';
+        const BACKUP_REMINDER_DAYS = 14;
+        const MAX_PIN_ATTEMPTS = 4;
+        const LOCKOUT_DURATION_MS = 30000;
+
+        const GREGORIAN_MONTHS = [
+            { key: '01', short: 'Jan', ar: 'يناير' },
+            { key: '02', short: 'Feb', ar: 'فبراير' },
+            { key: '03', short: 'Mar', ar: 'مارس' },
+            { key: '04', short: 'Apr', ar: 'أبريل' },
+            { key: '05', short: 'May', ar: 'مايو' },
+            { key: '06', short: 'Jun', ar: 'يونيو' },
+            { key: '07', short: 'Jul', ar: 'يوليو' },
+            { key: '08', short: 'Aug', ar: 'أغسطس' },
+            { key: '09', short: 'Sep', ar: 'سبتمبر' },
+            { key: '10', short: 'Oct', ar: 'أكتوبر' },
+            { key: '11', short: 'Nov', ar: 'نوفمبر' },
+            { key: '12', short: 'Dec', ar: 'ديسمبر' }
+        ];
+
+        const LIST_COLORS = [
+            { id: 'emerald', hex: '#059669', name: 'زمردي' },
+            { id: 'teal', hex: '#0D9488', name: 'فيروزي' },
+            { id: 'sky', hex: '#0284C7', name: 'سماوي' },
+            { id: 'indigo', hex: '#4F46E5', name: 'نيلي' },
+            { id: 'amber', hex: '#D97706', name: 'عنبري' },
+            { id: 'rose', hex: '#E11D48', name: 'وردي' }
+        ];
+
+        let state = null;
+        let selectedListColor = '#059669';
+        let activeDetailListId = null;
+        let pendingCopySourceBucket = null;
+        let pendingCopySourceLabel = '';
+        let pendingRestoreState = null;
+        let pendingConfirmCallback = null;
+
+        // ==================== 3. PIN PORTAL LOGIC ====================
+        let enteredPinBuffer = '';
+        let pinLockoutTimer = null;
+        let isPinChecking = false;
+        let pinCheckSafetyTimer = null;
+        let lastPinTouchAt = 0;
+
+        function getStoredPin() {
+            try {
+                const saved = localStorage.getItem(PIN_STORAGE_KEY);
+                const clean = sanitizeIntegerInput(saved || '');
+                if (/^\d{4}$/.test(clean)) return clean;
+                localStorage.setItem(PIN_STORAGE_KEY, '1234');
+                return '1234';
+            } catch (e) {
+                return '1234';
+            }
+        }
+
+        function setStoredPin(newPin) {
+            const clean = sanitizeIntegerInput(newPin);
+            if (/^\d{4}$/.test(clean)) {
+                try {
+                    const nowTs = Date.now();
+                    localStorage.setItem(PIN_STORAGE_KEY, clean);
+                    localStorage.setItem(PIN_UPDATED_AT_KEY, String(nowTs));
+                    localStorage.setItem(PIN_DIRTY_KEY, '1');
+                } catch (e) {}
+                if (typeof window.syncFlowOutToCloud === 'function') {
+                    window.syncFlowOutToCloud(true);
+                }
+            }
+        }
+
+        function getPinSecurityMeta() {
+            try {
+                const raw = localStorage.getItem(PIN_SECURITY_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        failedAttempts: Number(parsed.failedAttempts) || 0,
+                        lockoutUntil: Number(parsed.lockoutUntil) || 0
+                    };
+                }
+            } catch (e) {}
+            return { failedAttempts: 0, lockoutUntil: 0 };
+        }
+
+        function savePinSecurityMeta(meta) {
+            try {
+                localStorage.setItem(PIN_SECURITY_KEY, JSON.stringify({
+                    failedAttempts: Number(meta.failedAttempts) || 0,
+                    lockoutUntil: Number(meta.lockoutUntil) || 0
+                }));
+            } catch (e) {}
+        }
+
+        function flashKeyButton(btnElement) {
+            if (!btnElement) return;
+            btnElement.classList.add('key-flash');
+            setTimeout(() => {
+                btnElement.classList.remove('key-flash');
+                try { btnElement.blur(); } catch (e) {}
+            }, 110);
+        }
+
+        function updatePinDotsUI(isError = false) {
+            const dots = document.querySelectorAll('#pin-dots-container .pin-dot');
+            dots.forEach((dot, idx) => {
+                if (isError) {
+                    dot.className = 'pin-dot w-4 h-4 rounded-full border-2 border-rose-500 bg-rose-500 scale-110 transition-all duration-150';
+                } else if (idx < enteredPinBuffer.length) {
+                    dot.className = 'pin-dot w-4 h-4 rounded-full border-2 border-emerald-600 bg-emerald-600 scale-110 transition-all duration-150';
+                } else {
+                    dot.className = 'pin-dot w-4 h-4 rounded-full border-2 border-slate-300 bg-white transition-all duration-150';
+                }
+            });
+        }
+
+        function setLiveLockState(mode) {
+            const wrapper = document.getElementById('live-lock-wrapper');
+            const svg = document.getElementById('live-lock-svg');
+            const keyhole = document.getElementById('lock-keyhole-group');
+            const check = document.getElementById('lock-unlocked-check');
+            const progressCircle = document.getElementById('lock-progress-circle');
+            if (!wrapper || !svg) return;
+
+            wrapper.classList.remove('lock-state-idle', 'lock-state-typing', 'lock-state-unlocked', 'lock-state-locked', 'lock-state-error');
+            void wrapper.offsetWidth;
+
+            if (mode === 'unlocked') {
+                wrapper.classList.add('lock-state-unlocked');
+                svg.classList.remove('text-rose-600');
+                svg.classList.add('text-emerald-600');
+                if (progressCircle) progressCircle.setAttribute('stroke', '#059669');
+                keyhole?.classList.add('hidden');
+                check?.classList.remove('hidden');
+            } else if (mode === 'error') {
+                wrapper.classList.add('lock-state-error');
+                svg.classList.remove('text-emerald-700', 'text-emerald-600');
+                svg.classList.add('text-rose-600');
+                if (progressCircle) progressCircle.setAttribute('stroke', '#E11D48');
+                keyhole?.classList.remove('hidden');
+                check?.classList.add('hidden');
+            } else if (mode === 'locked') {
+                wrapper.classList.add('lock-state-locked');
+                svg.classList.remove('text-emerald-700', 'text-emerald-600');
+                svg.classList.add('text-rose-600');
+                if (progressCircle) progressCircle.setAttribute('stroke', '#E11D48');
+                keyhole?.classList.remove('hidden');
+                check?.classList.add('hidden');
+            } else if (mode === 'typing') {
+                wrapper.classList.add('lock-state-typing');
+                svg.classList.remove('text-rose-600');
+                svg.classList.add('text-emerald-700');
+                if (progressCircle) progressCircle.setAttribute('stroke', '#059669');
+                keyhole?.classList.remove('hidden');
+                check?.classList.add('hidden');
+            } else {
+                wrapper.classList.add('lock-state-idle');
+                svg.classList.remove('text-rose-600');
+                svg.classList.add('text-emerald-700');
+                if (progressCircle) {
+                    progressCircle.setAttribute('stroke', '#059669');
+                    progressCircle.setAttribute('stroke-dashoffset', '0');
+                }
+                keyhole?.classList.remove('hidden');
+                check?.classList.add('hidden');
+            }
+        }
+
+        function setKeypadDisabled(disabled) {
+            document.querySelectorAll('#pin-keypad-grid .pin-keypad-btn').forEach(btn => {
+                btn.disabled = Boolean(disabled);
+                if (!disabled) btn.removeAttribute('disabled');
+            });
+        }
+
+        function resetPinCheckGuard() {
+            if (pinCheckSafetyTimer) {
+                clearTimeout(pinCheckSafetyTimer);
+                pinCheckSafetyTimer = null;
+            }
+            isPinChecking = false;
+            if (!isPinGateLocked()) {
+                setKeypadDisabled(false);
+            }
+        }
+
+        function isPinGateLocked() {
+            const meta = getPinSecurityMeta();
+            return Number(meta.lockoutUntil) > Date.now();
+        }
+
+        function checkPinLockoutState() {
+            const meta = getPinSecurityMeta();
+            const now = Date.now();
+            const banner = document.getElementById('pin-lockout-banner');
+            const secSpan = document.getElementById('pin-lockout-seconds');
+            const errorMsg = document.getElementById('pin-error-msg');
+            const progressCircle = document.getElementById('lock-progress-circle');
+
+            if (pinLockoutTimer) {
+                clearInterval(pinLockoutTimer);
+                pinLockoutTimer = null;
+            }
+
+            if (meta.lockoutUntil > now) {
+                isPinChecking = false;
+                setKeypadDisabled(true);
+                setLiveLockState('locked');
+                banner?.classList.remove('hidden');
+                if (errorMsg) errorMsg.textContent = '';
+
+                const tick = () => {
+                    const remainingMs = meta.lockoutUntil - Date.now();
+                    if (remainingMs <= 0) {
+                        clearInterval(pinLockoutTimer);
+                        pinLockoutTimer = null;
+                        savePinSecurityMeta({ failedAttempts: 0, lockoutUntil: 0 });
+                        isPinChecking = false;
+                        setKeypadDisabled(false);
+                        banner?.classList.add('hidden');
+                        setLiveLockState('idle');
+                        updatePinDotsUI(false);
+                        return;
+                    }
+                    const secs = Math.ceil(remainingMs / 1000);
+                    if (secSpan) secSpan.textContent = toEnglishDigits(secs);
+                    if (progressCircle) {
+                        const circumference = 219.91;
+                        const fraction = remainingMs / LOCKOUT_DURATION_MS;
+                        progressCircle.setAttribute('stroke-dashoffset', String(circumference * (1 - fraction)));
+                    }
+                };
+
+                tick();
+                pinLockoutTimer = setInterval(tick, 250);
+                return true;
+            } else if (meta.lockoutUntil > 0) {
+                savePinSecurityMeta({ failedAttempts: 0, lockoutUntil: 0 });
+            }
+
+            isPinChecking = false;
+            setKeypadDisabled(false);
+            banner?.classList.add('hidden');
+            return false;
+        }
+
+        function pressPinDigit(digit, btnElement) {
+            try {
+                if (btnElement && document.activeElement === btnElement) btnElement.blur();
+                if (isPinGateLocked()) {
+                    checkPinLockoutState();
+                    return;
+                }
+                if (isPinChecking) return;
+
+                flashKeyButton(btnElement);
+
+                const errorMsg = document.getElementById('pin-error-msg');
+                if (errorMsg) errorMsg.textContent = '';
+
+                const cleanDigit = sanitizeIntegerInput(digit);
+                if (!cleanDigit || enteredPinBuffer.length >= 4) return;
+
+                enteredPinBuffer += cleanDigit;
+                updatePinDotsUI(false);
+                setLiveLockState('typing');
+
+                if (enteredPinBuffer.length === 4) {
+                    isPinChecking = true;
+                    if (pinCheckSafetyTimer) clearTimeout(pinCheckSafetyTimer);
+                    pinCheckSafetyTimer = setTimeout(() => {
+                        resetPinCheckGuard();
+                    }, 1200);
+                    setTimeout(() => {
+                        verifyEnteredPin();
+                    }, 50);
+                }
+            } catch (e) {
+                enteredPinBuffer = '';
+                updatePinDotsUI(false);
+                resetPinCheckGuard();
+            }
+        }
+
+        function pressPinBackspace(btnElement) {
+            try {
+                if (btnElement && document.activeElement === btnElement) btnElement.blur();
+                if (isPinGateLocked() || isPinChecking) return;
+                flashKeyButton(btnElement);
+
+                const errorMsg = document.getElementById('pin-error-msg');
+                if (errorMsg) errorMsg.textContent = '';
+
+                enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+                updatePinDotsUI(false);
+                setLiveLockState(enteredPinBuffer.length > 0 ? 'typing' : 'idle');
+            } catch (e) {
+                resetPinCheckGuard();
+            }
+        }
+
+        function pressPinClear(btnElement) {
+            try {
+                if (btnElement && document.activeElement === btnElement) btnElement.blur();
+                if (isPinGateLocked() || isPinChecking) return;
+                flashKeyButton(btnElement);
+
+                const errorMsg = document.getElementById('pin-error-msg');
+                if (errorMsg) errorMsg.textContent = '';
+
+                enteredPinBuffer = '';
+                updatePinDotsUI(false);
+                setLiveLockState('idle');
+            } catch (e) {
+                resetPinCheckGuard();
+            }
+        }
+
+        function verifyEnteredPin() {
+            try {
+                const correctPin = getStoredPin();
+                const dotsContainer = document.getElementById('pin-dots-container');
+                const errorMsg = document.getElementById('pin-error-msg');
+
+                if (enteredPinBuffer === correctPin) {
+                    savePinSecurityMeta({ failedAttempts: 0, lockoutUntil: 0 });
+                    setLiveLockState('unlocked');
+                    if (errorMsg) errorMsg.textContent = '';
+
+                    setTimeout(() => {
+                        try {
+                            enteredPinBuffer = '';
+                            updatePinDotsUI(false);
+                            setLiveLockState('idle');
+                            document.getElementById('pin-screen')?.classList.add('hidden');
+                            document.getElementById('app-shell')?.classList.remove('hidden');
+                            renderAll();
+                        } finally {
+                            resetPinCheckGuard();
+                        }
+                    }, 180);
+                    return;
+                }
+
+                const meta = getPinSecurityMeta();
+                const nextAttempts = meta.failedAttempts + 1;
+                updatePinDotsUI(true);
+                setLiveLockState('error');
+                dotsContainer?.classList.remove('animate-shake');
+                void dotsContainer?.offsetWidth;
+                dotsContainer?.classList.add('animate-shake');
+
+                if (nextAttempts >= MAX_PIN_ATTEMPTS) {
+                    const lockUntil = Date.now() + LOCKOUT_DURATION_MS;
+                    savePinSecurityMeta({ failedAttempts: nextAttempts, lockoutUntil: lockUntil });
+                    setTimeout(() => {
+                        enteredPinBuffer = '';
+                        updatePinDotsUI(false);
+                        resetPinCheckGuard();
+                        checkPinLockoutState();
+                    }, 240);
+                } else {
+                    savePinSecurityMeta({ failedAttempts: nextAttempts, lockoutUntil: 0 });
+                    const remainingTries = MAX_PIN_ATTEMPTS - nextAttempts;
+                    if (errorMsg) {
+                        errorMsg.textContent = currentLang === 'en'
+                            ? `Incorrect PIN — ${toEnglishDigits(remainingTries)} attempts left`
+                            : `رمز الدخول غير صحيح — تبقى ${toEnglishDigits(remainingTries)} محاولات`;
+                    }
+                    setTimeout(() => {
+                        enteredPinBuffer = '';
+                        updatePinDotsUI(false);
+                        setLiveLockState('idle');
+                        resetPinCheckGuard();
+                    }, 240);
+                }
+            } catch (e) {
+                enteredPinBuffer = '';
+                updatePinDotsUI(false);
+                setLiveLockState('idle');
+                resetPinCheckGuard();
+            }
+        }
+
+        function initPinScreen() {
+            getStoredPin();
+            resetPinCheckGuard();
+
+            const grid = document.getElementById('pin-keypad-grid');
+            if (grid && !grid.dataset.bound) {
+                grid.dataset.bound = '1';
+
+                const triggerBtn = (btn) => {
+                    if (!btn) return;
+                    const digit = btn.getAttribute('data-pin-digit');
+                    const action = btn.getAttribute('data-pin-action');
+                    if (digit !== null) pressPinDigit(digit, btn);
+                    else if (action === 'clear') pressPinClear(btn);
+                    else if (action === 'backspace') pressPinBackspace(btn);
+                };
+
+                grid.addEventListener('pointerdown', (e) => {
+                    const btn = e.target.closest('.pin-keypad-btn');
+                    if (!btn) return;
+                    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+                        e.preventDefault();
+                        lastPinTouchAt = Date.now();
+                        triggerBtn(btn);
+                    }
+                }, { passive: false });
+
+                grid.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.pin-keypad-btn');
+                    if (!btn) return;
+                    if (Date.now() - lastPinTouchAt < 450) return;
+                    triggerBtn(btn);
+                });
+            }
+
+            if (!window.__flowoutPinKeydownBound) {
+                window.__flowoutPinKeydownBound = true;
+                window.addEventListener('keydown', (e) => {
+                    const pinScreen = document.getElementById('pin-screen');
+                    if (!pinScreen || pinScreen.classList.contains('hidden')) return;
+                    const mapped = toEnglishDigits(e.key);
+                    if (/^[0-9]$/.test(mapped)) {
+                        e.preventDefault();
+                        const btn = document.querySelector(`#pin-keypad-grid .pin-keypad-btn[data-pin-digit="${mapped}"]`);
+                        pressPinDigit(mapped, btn);
+                    } else if (e.key === 'Backspace') {
+                        e.preventDefault();
+                        const btn = document.querySelector('#pin-keypad-grid .pin-keypad-btn[data-pin-action="backspace"]');
+                        pressPinBackspace(btn);
+                    } else if (e.key === 'Escape' || e.key === 'Delete') {
+                        e.preventDefault();
+                        const btn = document.querySelector('#pin-keypad-grid .pin-keypad-btn[data-pin-action="clear"]');
+                        pressPinClear(btn);
+                    }
+                });
+            }
+
+            checkPinLockoutState();
+        }
+
+        function lockApp() {
+            enteredPinBuffer = '';
+            resetPinCheckGuard();
+            updatePinDotsUI(false);
+            setLiveLockState('idle');
+            const err = document.getElementById('pin-error-msg');
+            if (err) err.textContent = '';
+            document.getElementById('app-shell')?.classList.add('hidden');
+            document.getElementById('pin-screen')?.classList.remove('hidden');
+            checkPinLockoutState();
+        }
+
+        window.__flowoutApplyRemoteVault = (remoteVault) => {
+            if (!remoteVault || typeof remoteVault !== 'object') return;
+            try {
+                if (remoteVault.preferences && typeof remoteVault.preferences === 'object') {
+                    const prefs = remoteVault.preferences;
+                    const cleanPin = sanitizeIntegerInput(prefs.pin || '');
+                    const remotePinTs = Number(prefs.pinUpdatedAt) || 0;
+                    const localPinTs = Number(localStorage.getItem(PIN_UPDATED_AT_KEY) || 0);
+                    const pinDirty = localStorage.getItem(PIN_DIRTY_KEY) === '1';
+
+                    if (/^\d{4}$/.test(cleanPin) && !pinDirty && remotePinTs > localPinTs) {
+                        localStorage.setItem(PIN_STORAGE_KEY, cleanPin);
+                        localStorage.setItem(PIN_UPDATED_AT_KEY, String(remotePinTs));
+                        localStorage.removeItem(PIN_DIRTY_KEY);
+                        const pinScreen = document.getElementById('pin-screen');
+                        if (pinScreen && !pinScreen.classList.contains('hidden')) {
+                            enteredPinBuffer = '';
+                            resetPinCheckGuard();
+                            updatePinDotsUI(false);
+                            setLiveLockState('idle');
+                        }
+                    }
+
+                    if ((prefs.theme === 'dark' || prefs.theme === 'light') && prefs.theme !== currentTheme) {
+                        currentTheme = prefs.theme;
+                        localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+                        applyTheme();
+                    }
+
+                    if ((prefs.lang === 'ar' || prefs.lang === 'en') && prefs.lang !== currentLang) {
+                        currentLang = prefs.lang;
+                        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+                        applyLanguage();
+                    }
+                }
+            } catch (e) {
+                resetPinCheckGuard();
+            }
+        };
+
+        // ==================== 4. ZEROED DEFAULT STATE & MANAGEMENT ====================
+        function getDefaultState() {
+            return {
+                years: {},
+                selectedYear: null,
+                selectedMonth: null,
+                monthlyData: {}
+            };
+        }
+
+        function getYearsList() {
+            if (!state || !state.years || typeof state.years !== 'object') return [];
+            return Object.keys(state.years)
+                .map(y => sanitizeIntegerInput(y))
+                .filter(y => /^\d{4}$/.test(y) && state.years[y])
+                .sort();
+        }
+
+        function normalizeStateToEnglishDigits(targetState) {
+            if (!targetState || typeof targetState !== 'object') return;
+
+            const normalizedYearsMap = {};
+            if (Array.isArray(targetState.years)) {
+                targetState.years.forEach(y => {
+                    const cleanY = sanitizeIntegerInput(y);
+                    if (/^\d{4}$/.test(cleanY)) normalizedYearsMap[cleanY] = true;
+                });
+            } else if (targetState.years && typeof targetState.years === 'object') {
+                Object.keys(targetState.years).forEach(y => {
+                    const cleanY = sanitizeIntegerInput(y);
+                    if (/^\d{4}$/.test(cleanY) && targetState.years[y]) normalizedYearsMap[cleanY] = true;
+                });
+            }
+            targetState.years = normalizedYearsMap;
+
+            const validYears = Object.keys(normalizedYearsMap).sort();
+            if (validYears.length === 0) {
+                targetState.selectedYear = null;
+                targetState.selectedMonth = null;
+            } else {
+                const cleanSelYear = sanitizeIntegerInput(targetState.selectedYear || '');
+                targetState.selectedYear = validYears.includes(cleanSelYear)
+                    ? cleanSelYear
+                    : validYears[validYears.length - 1];
+
+                const rawMonth = targetState.selectedMonth ? sanitizeIntegerInput(targetState.selectedMonth).padStart(2, '0') : '';
+                targetState.selectedMonth = GREGORIAN_MONTHS.some(m => m.key === rawMonth) ? rawMonth : null;
+            }
+
+            if (!targetState.monthlyData || typeof targetState.monthlyData !== 'object') {
+                targetState.monthlyData = {};
+            }
+
+            Object.keys(targetState.monthlyData).forEach(periodKey => {
+                const bucket = targetState.monthlyData[periodKey];
+                if (!bucket || typeof bucket !== 'object') return;
+                bucket.income = Number(sanitizeDecimalInput(bucket.income || 0)) || 0;
+                if (!Array.isArray(bucket.lists)) bucket.lists = [];
+                if (!Array.isArray(bucket.transactions)) bucket.transactions = [];
+
+                bucket.lists.forEach(lst => {
+                    lst.budget = Number(sanitizeDecimalInput(lst.budget || 0)) || 0;
+                    lst.cardLast4 = sanitizeIntegerInput(lst.cardLast4 || '').slice(0, 4);
+                    if (!lst.color) lst.color = '#059669';
+                });
+
+                bucket.transactions.forEach(tx => {
+                    tx.amount = Number(sanitizeDecimalInput(tx.amount || 0)) || 0;
+                    if (tx.date) tx.date = toEnglishDigits(tx.date);
+                    if (tx.sms) tx.sms = toEnglishDigits(tx.sms);
+                });
+            });
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(DATA_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && parsed.years && parsed.monthlyData) {
+                        delete parsed.pin;
+                        normalizeStateToEnglishDigits(parsed);
+                        state = parsed;
+                        if (state.selectedYear) {
+                            ensureYearBuckets(state.selectedYear);
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            state = getDefaultState();
+            saveState(true);
+        }
+
+        function saveState(skipCloud = false) {
+            try {
+                normalizeStateToEnglishDigits(state);
+                const toSave = {
+                    years: state.years,
+                    selectedYear: state.selectedYear,
+                    selectedMonth: state.selectedMonth,
+                    monthlyData: state.monthlyData
+                };
+                localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(toSave));
+                if (!skipCloud && typeof window.syncFlowOutToCloud === 'function') {
+                    window.syncFlowOutToCloud(false);
+                }
+            } catch (e) {}
+        }
+
+        window.getFlowOutState = () => state;
+
+        window.applyCloudStateSnapshot = (remoteSnapshot) => {
+            if (!remoteSnapshot || !remoteSnapshot.years || !remoteSnapshot.monthlyData) return;
+            const prevYear = state ? state.selectedYear : null;
+            const prevMonth = state ? state.selectedMonth : null;
+
+            const merged = {
+                years: remoteSnapshot.years,
+                selectedYear: prevYear || remoteSnapshot.selectedYear || null,
+                selectedMonth: prevMonth || remoteSnapshot.selectedMonth || null,
+                monthlyData: remoteSnapshot.monthlyData
+            };
+            normalizeStateToEnglishDigits(merged);
+            state = merged;
+            if (state.selectedYear) {
+                ensureYearBuckets(state.selectedYear);
+            }
+            saveState(true);
+
+            const appShell = document.getElementById('app-shell');
+            if (appShell && !appShell.classList.contains('hidden')) {
+                renderAll();
+                if (activeDetailListId) {
+                    const bucket = getActiveBucket();
+                    const activeLst = bucket ? bucket.lists.find(l => l.id === activeDetailListId) : null;
+                    if (activeLst) openListDetailsModal(activeDetailListId);
+                    else closeListDetailsModal();
+                }
+            }
+        };
+
+        function ensureYearBuckets(year) {
+            const cleanYear = sanitizeIntegerInput(year);
+            if (!/^\d{4}$/.test(cleanYear)) return;
+            GREGORIAN_MONTHS.forEach(m => {
+                const key = `${cleanYear}-${m.key}`;
+                if (!state.monthlyData[key]) {
+                    state.monthlyData[key] = { income: 0, lists: [], transactions: [] };
+                }
+            });
+        }
+
+        function ensureMonthBucket(year, monthKey) {
+            if (!year || !monthKey) return null;
+            const key = `${sanitizeIntegerInput(year)}-${monthKey}`;
+            if (!state.monthlyData[key]) {
+                state.monthlyData[key] = { income: 0, lists: [], transactions: [] };
+            }
+            return state.monthlyData[key];
+        }
+
+        function getActiveBucket() {
+            if (!state.selectedYear || !state.selectedMonth) return null;
+            return ensureMonthBucket(state.selectedYear, state.selectedMonth);
+        }
+
+        function getActiveMonthInfo() {
+            if (!state.selectedMonth) return null;
+            return GREGORIAN_MONTHS.find(m => m.key === state.selectedMonth) || null;
+        }
+
+        function getActivePeriodLabel() {
+            const m = getActiveMonthInfo();
+            if (!m || !state.selectedYear) return '';
+            return `${m.short} ${state.selectedYear}`;
+        }
+
+        // ==================== 5. NAVIGATION & RENDERING ====================
+        function switchPage(pageName) {
+            activePageName = pageName;
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`page-${pageName}`)?.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.page === pageName;
+                if (isTarget) {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100/80 transition';
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.page === pageName;
+                const icon = btn.querySelector('i');
+                if (isTarget) {
+                    btn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-emerald-700 font-extrabold transition';
+                    if (icon && btn.dataset.page === 'dashboard') icon.className = 'ph-fill ph-squares-four text-xl';
+                    if (icon && btn.dataset.page === 'settings') icon.className = 'ph-fill ph-gear text-xl';
+                } else {
+                    btn.className = 'mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-slate-500 font-bold transition';
+                    if (icon && btn.dataset.page === 'dashboard') icon.className = 'ph-bold ph-squares-four text-xl';
+                    if (icon && btn.dataset.page === 'settings') icon.className = 'ph-bold ph-gear text-xl';
+                }
+            });
+
+            const mobileTitle = document.getElementById('mobile-page-title');
+            if (mobileTitle) mobileTitle.textContent = pageName === 'settings' ? t('navSettings') : t('navHome');
+
+            if (pageName === 'settings') {
+                renderBackupStatusIndicator();
+            }
+        }
+
+        function renderAll() {
+            renderYearAndMonthSelectors();
+            renderDashboardContent();
+            renderBackupStatusIndicator();
+        }
+
+        function renderYearAndMonthSelectors() {
+            const yearsList = getYearsList();
+            const yearContainer = document.getElementById('year-selector-container');
+            const monthsWrapper = document.getElementById('months-section-wrapper');
+            const monthsContainer = document.getElementById('months-grid-container');
+            const yearLabel = document.getElementById('selected-year-label');
+            const periodBadge = document.getElementById('active-period-badge');
+
+            if (yearContainer) {
+                let html = '';
+                yearsList.forEach(yr => {
+                    const isSelected = yr === state.selectedYear;
+                    if (isSelected) {
+                        html += `
+                            <div class="inline-flex items-center rounded-2xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 overflow-hidden">
+                                <button type="button" onclick="selectYear('${yr}')" class="px-3.5 py-2 text-xs font-black tabular-nums">${yr}</button>
+                                <button type="button" onclick="requestDeleteYear('${yr}')" title="${currentLang === 'en' ? 'Delete year ' + yr : 'حذف سنة ' + yr}" class="px-2 py-2 text-emerald-100 hover:text-white transition">
+                                    <i class="ph-bold ph-trash text-xs"></i>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <button type="button" onclick="selectYear('${yr}')" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-extrabold tabular-nums transition">
+                                ${yr}
+                            </button>
+                        `;
+                    }
+                });
+
+                html += `
+                    <button type="button" onclick="openAddYearModal()" class="px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1 transition">
+                        <i class="ph-bold ph-plus text-xs"></i>
+                        <span>${t('yearBtnShort')}</span>
+                    </button>
+                `;
+                yearContainer.innerHTML = html;
+            }
+
+            if (!state.selectedYear || yearsList.length === 0) {
+                monthsWrapper?.classList.add('hidden');
+                return;
+            }
+
+            monthsWrapper?.classList.remove('hidden');
+            if (yearLabel) yearLabel.textContent = state.selectedYear;
+
+            const activeLabel = getActivePeriodLabel();
+            if (periodBadge) {
+                periodBadge.textContent = activeLabel
+                    ? `${activeLabel} ${t('independentSuffix')}`
+                    : (currentLang === 'en' ? `Select a month in ${state.selectedYear}` : `اختر شهراً في ${state.selectedYear}`);
+            }
+
+            if (monthsContainer) {
+                let monthsHtml = '';
+                GREGORIAN_MONTHS.forEach(m => {
+                    const isSelected = m.key === state.selectedMonth;
+                    const bucket = ensureMonthBucket(state.selectedYear, m.key);
+                    const hasActivity = Boolean(bucket && (bucket.income > 0 || bucket.lists.length > 0 || bucket.transactions.length > 0));
+                    const subMonthLabel = currentLang === 'en' ? m.key : m.ar;
+
+                    monthsHtml += `
+                        <button type="button" onclick="selectMonth('${m.key}')" data-month="${m.key}"
+                            class="shrink-0 min-w-[68px] px-3 py-2.5 rounded-2xl border text-center transition flex flex-col items-center gap-0.5 ${
+                                isSelected
+                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
+                                    : 'bg-white hover:bg-emerald-50/70 text-slate-700 border-slate-200/90'
+                            }">
+                            <span class="text-xs font-black tabular-nums leading-tight" dir="ltr">${m.short}</span>
+                            <span class="text-[10px] font-bold tabular-nums ${isSelected ? 'text-emerald-100' : 'text-slate-400'}">${subMonthLabel}</span>
+                            <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${
+                                isSelected
+                                    ? 'bg-white'
+                                    : (hasActivity ? 'bg-emerald-500' : 'bg-transparent')
+                            }"></span>
+                        </button>
+                    `;
+                });
+                monthsContainer.innerHTML = monthsHtml;
+            }
+        }
+
+        function scrollMonthsStrip(offset) {
+            const el = document.getElementById('months-grid-container');
+            if (el) el.scrollBy({ left: offset, behavior: 'smooth' });
+        }
+
+        function selectYear(year) {
+            const clean = sanitizeIntegerInput(year);
+            if (!state.years[clean]) return;
+            state.selectedYear = clean;
+            state.selectedMonth = null;
+            ensureYearBuckets(clean);
+            saveState();
+            renderAll();
+        }
+
+        function selectMonth(monthKey) {
+            if (!state.selectedYear) return;
+            state.selectedMonth = monthKey;
+            ensureMonthBucket(state.selectedYear, monthKey);
+            saveState();
+            renderAll();
+        }
+
+        function renderDashboardContent() {
+            const incomeCard = document.getElementById('income-summary-card');
+            const listsWrapper = document.getElementById('lists-section-wrapper');
+            const zeroCard = document.getElementById('empty-zero-state-card');
+            const bucket = getActiveBucket();
+
+            if (!state.selectedYear || !state.selectedMonth || !bucket) {
+                incomeCard?.classList.add('hidden');
+                listsWrapper?.classList.add('hidden');
+                zeroCard?.classList.remove('hidden');
+                return;
+            }
+
+            zeroCard?.classList.add('hidden');
+            incomeCard?.classList.remove('hidden');
+            listsWrapper?.classList.remove('hidden');
+
+            const periodLabel = getActivePeriodLabel();
+            const curr = t('currencySymbol');
+
+            document.getElementById('income-period-pill').textContent = periodLabel;
+            document.getElementById('lists-period-pill').textContent = periodLabel;
+            document.getElementById('monthly-income-display').textContent = formatEnglishNumber(bucket.income);
+            document.getElementById('lists-count-badge').textContent = toEnglishDigits(bucket.lists.length);
+
+            let totalBudgeted = 0;
+            let totalSpent = 0;
+            bucket.lists.forEach(lst => {
+                totalBudgeted += Number(lst.budget) || 0;
+            });
+            bucket.transactions.forEach(tx => {
+                totalSpent += Number(tx.amount) || 0;
+            });
+            const incomeRemaining = (Number(bucket.income) || 0) - totalSpent;
+
+            document.getElementById('summary-total-budgeted').textContent = `${formatEnglishNumber(totalBudgeted)} ${curr}`;
+            document.getElementById('summary-total-spent').textContent = `${formatEnglishNumber(totalSpent)} ${curr}`;
+            const remEl = document.getElementById('summary-income-remaining');
+            remEl.textContent = `${formatEnglishNumber(incomeRemaining)} ${curr}`;
+            remEl.className = `text-sm sm:text-base font-black tabular-nums ${incomeRemaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+
+            const grid = document.getElementById('lists-grid-container');
+            if (!grid) return;
+
+            if (bucket.lists.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full daylight-card rounded-3xl p-8 text-center space-y-3 border-dashed border-2 border-slate-200">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                            <i class="ph-bold ph-folders text-2xl"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-800">${t('emptyListsTitle')} <span class="tabular-nums">${periodLabel}</span> ${t('emptyListsAfter')}</h3>
+                            <p class="text-xs text-slate-500">${t('emptyListsDesc')}</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let cardsHtml = '';
+            bucket.lists.forEach(lst => {
+                const listTxs = bucket.transactions.filter(t => t.listId === lst.id);
+                const spent = listTxs.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+                const budget = Number(lst.budget) || 0;
+                const remaining = budget - spent;
+                const pct = budget > 0 ? Math.round((spent / budget) * 100) : (spent > 0 ? 100 : 0);
+                const clampedPct = Math.min(100, Math.max(0, pct));
+
+                let barColorClass = 'bg-emerald-600';
+                let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                let statusText = t('statusSafe');
+                if (pct >= 100) {
+                    barColorClass = 'bg-rose-600';
+                    badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                    statusText = t('statusOver');
+                } else if (pct >= 80) {
+                    barColorClass = 'bg-amber-500';
+                    badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                    statusText = t('statusWarn');
+                }
+
+                cardsHtml += `
+                    <div onclick="openListDetailsModal('${lst.id}')" class="daylight-card rounded-3xl p-4 sm:p-5 space-y-3.5 cursor-pointer hover:border-emerald-300 transition group">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-3.5 h-9 rounded-full shrink-0" style="background-color: ${lst.color || '#059669'}"></span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-black text-slate-900 truncate group-hover:text-emerald-700 transition">${escapeHtml(lst.name)}</h3>
+                                    <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 tabular-nums mt-0.5">
+                                        ${lst.cardLast4 ? `<span>${t('cardLabel')} •••• ${lst.cardLast4}</span><span>•</span>` : ''}
+                                        <span>${toEnglishDigits(listTxs.length)} ${t('opsSuffix')}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold shrink-0 ${badgeClass}">
+                                ${statusText} (<span class="tabular-nums">${toEnglishDigits(pct)}%</span>)
+                            </span>
+                        </div>
+
+                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300 ${barColorClass}" style="width: ${clampedPct}%"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-0.5">
+                            <div>
+                                <span class="text-slate-400 font-bold">${t('spentLabelColon')}</span>
+                                <span class="font-black text-slate-800 tabular-nums">${formatEnglishNumber(spent)}</span>
+                                <span class="text-slate-400 font-bold tabular-nums"> / ${formatEnglishNumber(budget)} ${curr}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 font-bold">${t('remainingLabelColon')}</span>
+                                <span class="font-black tabular-nums ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatEnglishNumber(remaining)} ${curr}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = cardsHtml;
+        }
+
+        // ==================== 6. YEARS, INCOME, LISTS & EXPENSES ====================
+        function openAddYearModal() {
+            const yearsList = getYearsList();
+            const suggestedYear = yearsList.length > 0
+                ? String(Math.max(...yearsList.map(y => Number(y) || 2026)) + 1)
+                : '2026';
+            const input = document.getElementById('new-year-input');
+            if (input) input.value = suggestedYear;
+            document.getElementById('add-year-modal')?.classList.remove('hidden');
+            setTimeout(() => input?.focus(), 60);
+        }
+
+        function closeAddYearModal() {
+            document.getElementById('add-year-modal')?.classList.add('hidden');
+        }
+
+        function saveNewYearModal() {
+            const raw = document.getElementById('new-year-input')?.value || '';
+            const cleanYear = sanitizeIntegerInput(raw);
+            if (!/^\d{4}$/.test(cleanYear)) {
+                showToast(currentLang === 'en' ? 'Please enter a valid 4-digit English year' : 'الرجاء إدخال سنة صحيحة من 4 أرقام إنجليزية', 'error');
+                return;
+            }
+            if (state.years[cleanYear]) {
+                state.selectedYear = cleanYear;
+                state.selectedMonth = null;
+                ensureYearBuckets(cleanYear);
+                saveState();
+                closeAddYearModal();
+                renderAll();
+                showToast(currentLang === 'en' ? `Switched to year ${cleanYear}` : `تم الانتقال إلى سنة ${cleanYear}`, 'success');
+                return;
+            }
+
+            state.years[cleanYear] = true;
+            state.selectedYear = cleanYear;
+            state.selectedMonth = null;
+            ensureYearBuckets(cleanYear);
+            saveState();
+            closeAddYearModal();
+            renderAll();
+            showToast(currentLang === 'en' ? `Added year ${cleanYear} with 12 independent months` : `تمت إضافة سنة ${cleanYear} مع 12 شهراً مستقلاً`, 'success');
+        }
+
+        function requestDeleteYear(year) {
+            openConfirmActionModal(
+                currentLang === 'en' ? `Delete Year ${year}` : `حذف سنة ${year}`,
+                currentLang === 'en'
+                    ? `Are you sure you want to permanently delete year ${year} and all its months, lists & expenses?`
+                    : `هل أنت متأكد من حذف سنة ${year} وجميع شهورها وقوائمها وعملياتها نهائياً؟`,
+                () => {
+                    delete state.years[year];
+                    Object.keys(state.monthlyData).forEach(k => {
+                        if (k.startsWith(`${year}-`)) delete state.monthlyData[k];
+                    });
+                    const remainingYears = getYearsList();
+                    if (state.selectedYear === year) {
+                        state.selectedYear = remainingYears.length > 0 ? remainingYears[remainingYears.length - 1] : null;
+                        state.selectedMonth = null;
+                    }
+                    saveState();
+                    renderAll();
+                    showToast(currentLang === 'en' ? `Deleted year ${year}` : `تم حذف سنة ${year}`, 'success');
+                }
+            );
+        }
+
+        function openIncomeModal() {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            document.getElementById('income-modal-period').textContent = getActivePeriodLabel();
+            const input = document.getElementById('income-input');
+            if (input) input.value = bucket.income > 0 ? String(bucket.income) : '';
+            document.getElementById('income-modal')?.classList.remove('hidden');
+            setTimeout(() => input?.focus(), 60);
+        }
+
+        function closeIncomeModal() {
+            document.getElementById('income-modal')?.classList.add('hidden');
+        }
+
+        function saveMonthlyIncome() {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            const raw = document.getElementById('income-input')?.value || '';
+            const val = Number(sanitizeDecimalInput(raw)) || 0;
+            bucket.income = Math.max(0, val);
+            saveState();
+            closeIncomeModal();
+            renderAll();
+            showToast(currentLang === 'en' ? `Saved income for ${getActivePeriodLabel()}` : `تم حفظ دخل ${getActivePeriodLabel()} بنجاح`, 'success');
+        }
+
+        function renderColorPicker(activeColor) {
+            const container = document.getElementById('list-color-picker');
+            if (!container) return;
+            selectedListColor = activeColor || '#059669';
+            container.innerHTML = LIST_COLORS.map(c => `
+                <button type="button" onclick="selectListColor('${c.hex}')"
+                    class="w-8 h-8 rounded-full flex items-center justify-center transition ${selectedListColor === c.hex ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'opacity-80 hover:opacity-100'}"
+                    style="background-color: ${c.hex}" title="${c.name}">
+                    ${selectedListColor === c.hex ? '<i class="ph-bold ph-check text-white text-xs"></i>' : ''}
+                </button>
+            `).join('');
+        }
+
+        function selectListColor(hex) {
+            renderColorPicker(hex);
+        }
+
+        function openListModal(editListId = null) {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            document.getElementById('list-modal-period').textContent = getActivePeriodLabel();
+            document.getElementById('edit-list-id').value = editListId || '';
+
+            if (editListId) {
+                const existing = bucket.lists.find(l => l.id === editListId);
+                if (!existing) return;
+                document.getElementById('list-modal-title').textContent = t('editListTitle');
+                document.getElementById('list-name-input').value = existing.name;
+                document.getElementById('list-budget-input').value = String(existing.budget);
+                document.getElementById('list-card-input').value = existing.cardLast4 || '';
+                renderColorPicker(existing.color || '#059669');
+            } else {
+                document.getElementById('list-modal-title').textContent = t('addNewListTitle');
+                document.getElementById('list-name-input').value = '';
+                document.getElementById('list-budget-input').value = '';
+                document.getElementById('list-card-input').value = '';
+                renderColorPicker('#059669');
+            }
+
+            document.getElementById('list-modal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('list-name-input')?.focus(), 60);
+        }
+
+        function closeListModal() {
+            document.getElementById('list-modal')?.classList.add('hidden');
+        }
+
+        function saveListModal() {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            const editId = document.getElementById('edit-list-id')?.value || '';
+            const name = toEnglishDigits((document.getElementById('list-name-input')?.value || '').trim());
+            const budget = Number(sanitizeDecimalInput(document.getElementById('list-budget-input')?.value || '')) || 0;
+            const cardLast4 = sanitizeIntegerInput(document.getElementById('list-card-input')?.value || '').slice(0, 4);
+
+            if (!name) {
+                showToast(currentLang === 'en' ? 'Please enter a list name' : 'الرجاء إدخال اسم القائمة', 'error');
+                return;
+            }
+            if (budget <= 0) {
+                showToast(currentLang === 'en' ? 'Please enter a budget greater than 0' : 'الرجاء إدخال مبلغ بادجت أكبر من 0', 'error');
+                return;
+            }
+
+            if (editId) {
+                const target = bucket.lists.find(l => l.id === editId);
+                if (target) {
+                    target.name = name;
+                    target.budget = budget;
+                    target.cardLast4 = cardLast4;
+                    target.color = selectedListColor;
+                }
+                showToast(currentLang === 'en' ? 'List updated successfully' : 'تم تحديث القائمة بنجاح', 'success');
+            } else {
+                bucket.lists.push({
+                    id: 'lst_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    name,
+                    budget,
+                    cardLast4,
+                    color: selectedListColor
+                });
+                showToast(currentLang === 'en' ? 'List added successfully' : 'تمت إضافة القائمة بنجاح', 'success');
+            }
+
+            saveState();
+            closeListModal();
+            renderAll();
+            if (editId && activeDetailListId === editId) {
+                openListDetailsModal(editId);
+            }
+        }
+
+        // ==================== 7. SMS PARSING & LIST EXPENSE RECORDING ====================
+        function parseBankSmsText(rawText) {
+            const clean = toEnglishDigits(rawText || '').trim();
+            if (!clean) return { amount: null, merchant: '', cardLast4: '' };
+
+            let amount = null;
+            const amountPatterns = [
+                /(?:مبلغ|المبلغ|بمبلغ|amount|amt|sar|ر\.س|ريال)[:\s]*([0-9]+(?:\.[0-9]{1,2})?)/i,
+                /([0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|ر\.س|ريال)/i,
+                /(?:شراء|خصم|سحب|دفع|مدى|pos)[^\d]{0,18}([0-9]+(?:\.[0-9]{1,2})?)/i
+            ];
+            for (const regex of amountPatterns) {
+                const m = clean.match(regex);
+                if (m && m[1]) {
+                    const val = parseFloat(m[1]);
+                    if (!isNaN(val) && val > 0) {
+                        amount = val;
+                        break;
+                    }
+                }
+            }
+            if (amount === null) {
+                const allNums = clean.match(/\b[0-9]+(?:\.[0-9]{1,2})?\b/g);
+                if (allNums && allNums.length > 0) {
+                    const candidate = parseFloat(allNums[0]);
+                    if (!isNaN(candidate) && candidate > 0) amount = candidate;
+                }
+            }
+
+            let cardLast4 = '';
+            const cardMatch = clean.match(/(?:بطاقة|بطاقه|card|حساب|مدى|فيزا|ماستركارد|\*{2,4})[^\d]{0,10}(\d{4})\b/i);
+            if (cardMatch && cardMatch[1]) {
+                cardLast4 = cardMatch[1];
+            }
+
+            let merchant = '';
+            const merchantMatch = clean.match(/(?:لدى|من|at|merchant|في)[:\s]+([^\n\r،,.;]{2,35})/i);
+            if (merchantMatch && merchantMatch[1]) {
+                merchant = merchantMatch[1].trim();
+            }
+
+            return { amount, merchant, cardLast4 };
+        }
+
+        function openListDetailsModal(listId) {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            const lst = bucket.lists.find(l => l.id === listId);
+            if (!lst) return;
+            activeDetailListId = listId;
+            const curr = t('currencySymbol');
+
+            const listTxs = bucket.transactions.filter(t => t.listId === listId);
+            const spent = listTxs.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+            const budget = Number(lst.budget) || 0;
+            const remaining = budget - spent;
+
+            document.getElementById('detail-list-color-dot').style.backgroundColor = lst.color || '#059669';
+            document.getElementById('detail-list-name').textContent = lst.name;
+            document.getElementById('detail-list-meta').textContent = `${lst.cardLast4 ? `${t('cardLabel')} •••• ${lst.cardLast4} • ` : ''}${getActivePeriodLabel()}`;
+            document.getElementById('detail-budget-val').textContent = `${formatEnglishNumber(budget)} ${curr}`;
+            document.getElementById('detail-spent-val').textContent = `${formatEnglishNumber(spent)} ${curr}`;
+
+            const remEl = document.getElementById('detail-remaining-val');
+            remEl.textContent = `${formatEnglishNumber(remaining)} ${curr}`;
+            remEl.className = `text-sm sm:text-base font-black tabular-nums ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+
+            document.getElementById('detail-edit-list-btn').onclick = () => {
+                closeListDetailsModal();
+                openListModal(listId);
+            };
+            document.getElementById('detail-delete-list-btn').onclick = () => {
+                openConfirmActionModal(
+                    currentLang === 'en' ? `Delete List "${lst.name}"` : `حذف قائمة "${lst.name}"`,
+                    currentLang === 'en'
+                        ? 'This list and all its recorded expenses in this month will be deleted.'
+                        : 'سيتم حذف هذه القائمة وجميع العمليات المرتبطة بها في هذا الشهر.',
+                    () => {
+                        bucket.lists = bucket.lists.filter(l => l.id !== listId);
+                        bucket.transactions = bucket.transactions.filter(t => t.listId !== listId);
+                        saveState();
+                        closeListDetailsModal();
+                        renderAll();
+                        showToast(currentLang === 'en' ? 'List deleted' : 'تم حذف القائمة بنجاح', 'success');
+                    }
+                );
+            };
+
+            document.getElementById('detail-tx-sms-input').value = '';
+            document.getElementById('detail-tx-amount').value = '';
+            document.getElementById('detail-tx-merchant').value = '';
+            document.getElementById('detail-sms-parse-hint').classList.add('hidden');
+
+            const txContainer = document.getElementById('detail-list-transactions');
+            if (listTxs.length === 0) {
+                txContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-2xl">${t('noListTransactions')}</p>`;
+            } else {
+                txContainer.innerHTML = listTxs.map(tx => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(tx.merchant || t('defaultPurchaseMerchant'))}</p>
+                            <p class="text-[11px] font-bold text-slate-400 tabular-nums mt-0.5">${toEnglishDigits(tx.date || '')}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-xs sm:text-sm font-black text-rose-600 tabular-nums">-${formatEnglishNumber(tx.amount)} ${curr}</span>
+                            <button type="button" onclick="deleteExpenseFromList('${tx.id}')" title="${currentLang === 'en' ? 'Delete' : 'حذف العملية'}" class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 flex items-center justify-center transition">
+                                <i class="ph-bold ph-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('list-details-modal')?.classList.remove('hidden');
+        }
+
+        function closeListDetailsModal() {
+            activeDetailListId = null;
+            document.getElementById('list-details-modal')?.classList.add('hidden');
+        }
+
+        async function pasteBankSmsIntoModal() {
+            const area = document.getElementById('detail-tx-sms-input');
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        area.value = toEnglishDigits(text);
+                        onDetailSmsInputChange();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            area?.focus();
+            showToast(currentLang === 'en' ? 'Paste bank SMS inside the box to auto-extract' : 'ألصق رسالة البنك داخل المربع وسيتم استخراج البيانات فوراً', 'success');
+        }
+
+        function onDetailSmsInputChange() {
+            const raw = document.getElementById('detail-tx-sms-input')?.value || '';
+            const parsed = parseBankSmsText(raw);
+            const hint = document.getElementById('detail-sms-parse-hint');
+            const curr = t('currencySymbol');
+
+            if (parsed.amount !== null) {
+                document.getElementById('detail-tx-amount').value = String(parsed.amount);
+            }
+            if (parsed.merchant) {
+                document.getElementById('detail-tx-merchant').value = parsed.merchant;
+            }
+
+            if (parsed.amount !== null || parsed.merchant) {
+                const parts = [];
+                if (parsed.amount !== null) parts.push(`${currentLang === 'en' ? 'Amount' : 'المبلغ'}: ${parsed.amount} ${curr}`);
+                if (parsed.merchant) parts.push(`${currentLang === 'en' ? 'Merchant' : 'المتجر'}: ${parsed.merchant}`);
+                hint.textContent = currentLang === 'en'
+                    ? `Auto-extracted — ${parts.join(' | ')}`
+                    : `تم الاستخراج تلقائياً — ${parts.join(' | ')}`;
+                hint.classList.remove('hidden');
+            } else {
+                hint.classList.add('hidden');
+            }
+        }
+
+        function addTransactionToActiveList() {
+            if (!activeDetailListId) return;
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            const amount = Number(sanitizeDecimalInput(document.getElementById('detail-tx-amount')?.value || '')) || 0;
+            const merchant = toEnglishDigits((document.getElementById('detail-tx-merchant')?.value || '').trim()) || t('defaultPurchaseMerchant');
+            const sms = toEnglishDigits((document.getElementById('detail-tx-sms-input')?.value || '').trim());
+
+            if (amount <= 0) {
+                showToast(currentLang === 'en' ? 'Please enter a valid amount greater than 0' : 'الرجاء إدخال مبلغ صحيح أكبر من 0', 'error');
+                return;
+            }
+
+            bucket.transactions.unshift({
+                id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                listId: activeDetailListId,
+                amount,
+                merchant,
+                date: getFormattedEnglishDate(new Date()),
+                sms
+            });
+
+            saveState();
+            renderAll();
+            openListDetailsModal(activeDetailListId);
+            showToast(currentLang === 'en' ? `Deducted ${formatEnglishNumber(amount)} SAR from list` : `تم خصم ${formatEnglishNumber(amount)} ر.س من القائمة`, 'success');
+        }
+
+        function deleteExpenseFromList(txId) {
+            const bucket = getActiveBucket();
+            if (!bucket) return;
+            bucket.transactions = bucket.transactions.filter(t => t.id !== txId);
+            saveState();
+            renderAll();
+            if (activeDetailListId) {
+                openListDetailsModal(activeDetailListId);
+            }
+            showToast(currentLang === 'en' ? 'Expense deleted and balance restored' : 'تم حذف العملية واستعادة رصيدها', 'success');
+        }
+
+        // ==================== 8. COPY PREVIOUS MONTH'S LISTS ====================
+        function getPreviousMonthCoordinates(yearStr, monthKey) {
+            const mNum = parseInt(monthKey, 10);
+            const yNum = parseInt(yearStr, 10);
+            if (mNum > 1) {
+                return {
+                    year: String(yNum),
+                    month: String(mNum - 1).padStart(2, '0')
+                };
+            }
+            return {
+                year: String(yNum - 1),
+                month: '12'
+            };
+        }
+
+        function openCopyPreviousListsModal() {
+            if (!state.selectedYear || !state.selectedMonth) return;
+            const prev = getPreviousMonthCoordinates(state.selectedYear, state.selectedMonth);
+            const prevKey = `${prev.year}-${prev.month}`;
+            const prevBucket = state.monthlyData[prevKey];
+            const prevMonthObj = GREGORIAN_MONTHS.find(m => m.key === prev.month);
+            const prevLabel = `${prevMonthObj ? prevMonthObj.short : prev.month} ${prev.year}`;
+            const curr = t('currencySymbol');
+
+            document.getElementById('copy-prev-subtitle').textContent = currentLang === 'en'
+                ? `From ${prevLabel} to ${getActivePeriodLabel()}`
+                : `من ${prevLabel} إلى ${getActivePeriodLabel()}`;
+            const previewList = document.getElementById('copy-prev-preview-list');
+            const confirmBtn = document.getElementById('confirm-copy-prev-btn');
+
+            if (!prevBucket || !Array.isArray(prevBucket.lists) || prevBucket.lists.length === 0) {
+                pendingCopySourceBucket = null;
+                pendingCopySourceLabel = prevLabel;
+                previewList.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-500">
+                        ${currentLang === 'en'
+                            ? `No lists found in <span class="tabular-nums font-black text-slate-700">${prevLabel}</span> to copy.`
+                            : `لا توجد قوائم مسجلة في شهر <span class="tabular-nums font-black text-slate-700">${prevLabel}</span> لنسخها.`}
+                    </div>
+                `;
+                confirmBtn.disabled = true;
+                confirmBtn.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                pendingCopySourceBucket = prevBucket;
+                pendingCopySourceLabel = prevLabel;
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('opacity-40', 'pointer-events-none');
+
+                previewList.innerHTML = prevBucket.lists.map(lst => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-7 rounded-full" style="background-color: ${lst.color || '#059669'}"></span>
+                            <div>
+                                <p class="text-xs font-black text-slate-800">${escapeHtml(lst.name)}</p>
+                                ${lst.cardLast4 ? `<p class="text-[10px] font-bold text-slate-400 tabular-nums">${t('cardLabel')} •••• ${lst.cardLast4}</p>` : ''}
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-emerald-700 tabular-nums">${formatEnglishNumber(lst.budget)} ${curr}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('copy-prev-modal')?.classList.remove('hidden');
+        }
+
+        function closeCopyPreviousListsModal() {
+            pendingCopySourceBucket = null;
+            document.getElementById('copy-prev-modal')?.classList.add('hidden');
+        }
+
+        function confirmCopyPreviousLists() {
+            if (!pendingCopySourceBucket || !Array.isArray(pendingCopySourceBucket.lists)) return;
+            const targetBucket = getActiveBucket();
+            if (!targetBucket) return;
+
+            pendingCopySourceBucket.lists.forEach((src, idx) => {
+                targetBucket.lists.push({
+                    id: 'lst_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                    name: src.name,
+                    budget: Number(src.budget) || 0,
+                    cardLast4: src.cardLast4 || '',
+                    color: src.color || '#059669'
+                });
+            });
+
+            saveState();
+            const countCopied = pendingCopySourceBucket.lists.length;
+            closeCopyPreviousListsModal();
+            renderAll();
+            showToast(currentLang === 'en'
+                ? `Copied ${toEnglishDigits(countCopied)} lists to ${getActivePeriodLabel()}`
+                : `تم نسخ ${toEnglishDigits(countCopied)} قوائم إلى ${getActivePeriodLabel()}`, 'success');
+        }
+
+        // ==================== 9. SETTINGS & DUAL BACKUP (NO PIN IN BACKUP) ====================
+        function updateAppPin() {
+            const currentInput = document.getElementById('current-pin-input');
+            const newInput = document.getElementById('new-pin-input');
+            const currentVal = sanitizeIntegerInput(currentInput?.value || '');
+            const newVal = sanitizeIntegerInput(newInput?.value || '');
+            const actualPin = getStoredPin();
+
+            if (!/^\d{4}$/.test(currentVal)) {
+                showToast(currentLang === 'en' ? 'Enter current 4-digit English PIN' : 'الرجاء إدخال رمز الدخول الحالي المكون من 4 أرقام إنجليزية', 'error');
+                currentInput?.focus();
+                return;
+            }
+            if (currentVal !== actualPin) {
+                showToast(currentLang === 'en' ? 'Current PIN is incorrect' : 'رمز الدخول الحالي غير صحيح', 'error');
+                currentInput?.focus();
+                return;
+            }
+            if (!/^\d{4}$/.test(newVal)) {
+                showToast(currentLang === 'en' ? 'New PIN must be 4 English digits' : 'الرمز الجديد يجب أن يتكون من 4 أرقام إنجليزية فقط', 'error');
+                newInput?.focus();
+                return;
+            }
+
+            setStoredPin(newVal);
+            if (currentInput) currentInput.value = '';
+            if (newInput) newInput.value = '';
+            showToast(currentLang === 'en' ? 'Access PIN updated successfully' : 'تم تحديث رمز الدخول (PIN) بنجاح', 'success');
+        }
+
+        function getFormattedEnglishDate(dateObj = new Date()) {
+            const y = String(dateObj.getFullYear());
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getFormattedEnglishDateTime(dateObj = new Date()) {
+            const datePart = getFormattedEnglishDate(dateObj);
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            return `${datePart} ${hh}:${mm}`;
+        }
+
+        function recordBackupTimestamp() {
+            try {
+                localStorage.setItem(LAST_BACKUP_META_KEY, String(Date.now()));
+            } catch (e) {}
+            renderBackupStatusIndicator();
+        }
+
+        function renderBackupStatusIndicator() {
+            const badge = document.getElementById('last-backup-badge');
+            const banner = document.getElementById('backup-reminder-banner');
+            const bannerText = document.getElementById('backup-reminder-text');
+            if (!badge) return;
+
+            let lastTs = 0;
+            try {
+                lastTs = Number(localStorage.getItem(LAST_BACKUP_META_KEY)) || 0;
+            } catch (e) {}
+
+            if (!lastTs) {
+                badge.textContent = t('notBackedUpYet');
+                badge.className = 'px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-600 tabular-nums self-start sm:self-center';
+                banner?.classList.add('hidden');
+                return;
+            }
+
+            const dateStr = getFormattedEnglishDateTime(new Date(lastTs));
+            badge.textContent = `${t('lastBackupPrefix')} ${dateStr}`;
+            badge.className = 'px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-emerald-700 tabular-nums self-start sm:self-center';
+
+            const diffDays = Math.floor((Date.now() - lastTs) / (1000 * 60 * 60 * 24));
+            if (diffDays >= BACKUP_REMINDER_DAYS && banner && bannerText) {
+                bannerText.textContent = currentLang === 'en'
+                    ? `${toEnglishDigits(diffDays)} days since your last backup — save a fresh backup to protect your data.`
+                    : `مرّ ${toEnglishDigits(diffDays)} يوماً على آخر نسخة احتياطية — يُنصح بحفظ نسخة جديدة لحماية بياناتك.`;
+                banner.classList.remove('hidden');
+            } else {
+                banner?.classList.add('hidden');
+            }
+        }
+
+        function buildSanitizedBackupPayload() {
+            normalizeStateToEnglishDigits(state);
+            const clonedYears = JSON.parse(JSON.stringify(state.years || {}));
+            const clonedMonthlyData = JSON.parse(JSON.stringify(state.monthlyData || {}));
+
+            return {
+                app: 'FLOW OUT',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                exportedDateLabel: getFormattedEnglishDateTime(new Date()),
+                data: {
+                    years: clonedYears,
+                    selectedYear: state.selectedYear,
+                    selectedMonth: state.selectedMonth,
+                    monthlyData: clonedMonthlyData
+                }
+            };
+        }
+
+        function exportBackupJsonFile() {
+            try {
+                const payload = buildSanitizedBackupPayload();
+                const jsonString = JSON.stringify(payload, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const fileName = `FLOW-OUT-Backup-${getFormattedEnglishDate(new Date())}.json`;
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                recordBackupTimestamp();
+                showToast(currentLang === 'en' ? `Downloaded ${fileName}` : `تم تنزيل ملف النسخة الاحتياطية ${fileName}`, 'success');
+            } catch (e) {
+                showToast(currentLang === 'en' ? 'Failed to create backup file' : 'تعذّر إنشاء ملف النسخة الاحتياطية', 'error');
+            }
+        }
+
+        function copyBackupCodeToClipboard() {
+            try {
+                const payload = buildSanitizedBackupPayload();
+                const jsonStr = JSON.stringify(payload);
+                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+                const backupCode = `FLOWOUT_BKP_V1:${encoded}`;
+
+                const tempArea = document.createElement('textarea');
+                tempArea.value = backupCode;
+                tempArea.setAttribute('readonly', '');
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                tempArea.setSelectionRange(0, backupCode.length);
+                const copied = document.execCommand('copy');
+                document.body.removeChild(tempArea);
+
+                if (copied) {
+                    recordBackupTimestamp();
+                    showToast(currentLang === 'en' ? 'Backup code copied to clipboard (PIN excluded)' : 'تم نسخ كود النسخة الاحتياطية للحافظة (بدون رمز PIN)', 'success');
+                } else {
+                    showToast(currentLang === 'en' ? 'Copy failed — please try again' : 'تعذّر النسخ التلقائي — حاول مرة أخرى', 'error');
+                }
+            } catch (e) {
+                showToast(currentLang === 'en' ? 'Error generating backup code' : 'حدث خطأ أثناء توليد كود النسخة الاحتياطية', 'error');
+            }
+        }
+
+        function parseAndValidateBackupInput(rawInput) {
+            const trimmed = (rawInput || '').trim();
+            if (!trimmed) throw new Error('Empty input');
+
+            let parsedObj = null;
+            if (trimmed.startsWith('FLOWOUT_BKP_V1:')) {
+                const base64Part = trimmed.slice('FLOWOUT_BKP_V1:'.length).trim();
+                const decodedJson = decodeURIComponent(escape(atob(base64Part)));
+                parsedObj = JSON.parse(decodedJson);
+            } else {
+                parsedObj = JSON.parse(trimmed);
+            }
+
+            if (!parsedObj || typeof parsedObj !== 'object') {
+                throw new Error('Invalid format');
+            }
+
+            const dataRoot = (parsedObj.data && typeof parsedObj.data === 'object') ? parsedObj.data : parsedObj;
+            if (!dataRoot.years || typeof dataRoot.years !== 'object' || typeof dataRoot.monthlyData !== 'object' || !dataRoot.monthlyData) {
+                throw new Error('Corrupted backup');
+            }
+
+            const candidateState = {
+                years: dataRoot.years,
+                selectedYear: dataRoot.selectedYear || null,
+                selectedMonth: dataRoot.selectedMonth || null,
+                monthlyData: dataRoot.monthlyData
+            };
+
+            normalizeStateToEnglishDigits(candidateState);
+
+            const yearsCount = Object.keys(candidateState.years).length;
+            let totalLists = 0;
+            let totalTransactions = 0;
+            Object.values(candidateState.monthlyData).forEach(bucket => {
+                if (bucket && typeof bucket === 'object') {
+                    if (Array.isArray(bucket.lists)) totalLists += bucket.lists.length;
+                    if (Array.isArray(bucket.transactions)) totalTransactions += bucket.transactions.length;
+                }
+            });
+
+            const exportedLabel = parsedObj.exportedDateLabel
+                ? toEnglishDigits(parsedObj.exportedDateLabel)
+                : (parsedObj.exportedAt ? getFormattedEnglishDateTime(new Date(parsedObj.exportedAt)) : 'Valid Backup');
+
+            return {
+                sanitizedState: candidateState,
+                summary: {
+                    yearsCount,
+                    listsCount: totalLists,
+                    transactionsCount: totalTransactions,
+                    exportedLabel
+                }
+            };
+        }
+
+        function openRestorePreviewModal(validatedResult) {
+            pendingRestoreState = validatedResult.sanitizedState;
+            document.getElementById('restore-preview-date').textContent = currentLang === 'en'
+                ? `Backup Date: ${validatedResult.summary.exportedLabel}`
+                : `تاريخ النسخة: ${validatedResult.summary.exportedLabel}`;
+            document.getElementById('restore-count-years').textContent = toEnglishDigits(validatedResult.summary.yearsCount);
+            document.getElementById('restore-count-lists').textContent = toEnglishDigits(validatedResult.summary.listsCount);
+            document.getElementById('restore-count-txs').textContent = toEnglishDigits(validatedResult.summary.transactionsCount);
+            document.getElementById('restore-preview-modal')?.classList.remove('hidden');
+        }
+
+        function closeRestorePreviewModal() {
+            pendingRestoreState = null;
+            document.getElementById('restore-preview-modal')?.classList.add('hidden');
+        }
+
+        function confirmApplyBackupRestore() {
+            if (!pendingRestoreState) return;
+            state = pendingRestoreState;
+            if (state.selectedYear) {
+                ensureYearBuckets(state.selectedYear);
+            }
+            saveState();
+
+            const codeInput = document.getElementById('restore-code-input');
+            if (codeInput) codeInput.value = '';
+            closeRestorePreviewModal();
+            renderAll();
+            showToast(currentLang === 'en' ? 'Backup restored successfully (PIN preserved)' : 'تمت استعادة النسخة الاحتياطية بنجاح مع الحفاظ على رمز PIN', 'success');
+        }
+
+        function triggerImportJsonFile() {
+            const fileInput = document.getElementById('backup-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+                fileInput.click();
+            }
+        }
+
+        function handleBackupFileSelected(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const content = String(e.target?.result || '');
+                    const validated = parseAndValidateBackupInput(content);
+                    openRestorePreviewModal(validated);
+                } catch (err) {
+                    showToast(currentLang === 'en' ? 'Invalid or corrupted backup file' : 'الملف المحدد غير صالح أو تالف — لم يتم تغيير بياناتك', 'error');
+                }
+            };
+            reader.onerror = () => {
+                showToast(currentLang === 'en' ? 'Could not read selected file' : 'تعذّر قراءة الملف المحدد', 'error');
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function previewRestoreFromCode() {
+            const rawCode = document.getElementById('restore-code-input')?.value || '';
+            try {
+                const validated = parseAndValidateBackupInput(rawCode);
+                openRestorePreviewModal(validated);
+            } catch (err) {
+                showToast(currentLang === 'en' ? 'Invalid or incomplete backup code' : 'كود النسخة الاحتياطية غير صالح أو ناقص — لم يتم تغيير بياناتك', 'error');
+            }
+        }
+
+        // ==================== 10. CONFIRM MODAL & TOAST HELPERS ====================
+        function openConfirmActionModal(title, desc, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-desc').textContent = desc;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirm-modal-yes-btn').onclick = () => {
+                const cb = pendingConfirmCallback;
+                closeConfirmActionModal();
+                if (typeof cb === 'function') cb();
+            };
+            document.getElementById('confirm-action-modal')?.classList.remove('hidden');
+        }
+
+        function closeConfirmActionModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('confirm-action-modal')?.classList.add('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-extrabold flex items-center gap-2 transition-all duration-200 ${
+                isError
+                    ? 'bg-rose-600 text-white border-rose-700'
+                    : 'bg-slate-900 text-white border-slate-800'
+            }`;
+            toast.innerHTML = `
+                <i class="ph-bold ${isError ? 'ph-warning-circle text-rose-200' : 'ph-check-circle text-emerald-400'} text-base shrink-0"></i>
+                <span>${escapeHtml(toEnglishDigits(message))}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initThemeAndLanguage();
+            initGlobalEnglishDigitsListener();
+            loadState();
+            initPinScreen();
+        });
+    </script>
+</body>
+</html>
