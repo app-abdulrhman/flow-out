@@ -4114,5 +4114,93 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+
+<!-- ==================== 12. LIVE 500MS NOTIFICATIONS REFRESH ==================== -->
+<script>
+(function() {
+  const NOTIFS_REFRESH_INTERVAL_MS = 500;
+  let lastNotificationsSnapshotKey = '';
+  let notificationsLiveTimer = null;
+
+  function computeNotificationsSnapshotKey() {
+    const rawLog = localStorage.getItem('flowout_sms_notifications_log_v1') || '[]';
+    const rawQueue = localStorage.getItem('flowout_pending_sms_queue_v1') || '[]';
+    const filterVal = (typeof currentNotifsFilter !== 'undefined' ? currentNotifsFilter : 'all');
+    const langVal = (typeof currentLang !== 'undefined' ? currentLang : 'ar');
+    return `${langVal}::${filterVal}::${rawQueue.length}::${rawLog}`;
+  }
+
+  function tickNotificationsLiveRefresh() {
+    if (typeof updateNotificationsBadges === 'function') {
+      updateNotificationsBadges();
+    }
+    if (typeof updatePendingSmsLockBadge === 'function') {
+      updatePendingSmsLockBadge();
+    }
+
+    const pageEl = document.getElementById('page-notifications');
+    const appShell = document.getElementById('app-shell');
+    const isPageVisible = Boolean(
+      pageEl &&
+      !pageEl.classList.contains('hidden') &&
+      appShell &&
+      !appShell.classList.contains('hidden')
+    );
+
+    if (!isPageVisible) return;
+
+    const nextKey = computeNotificationsSnapshotKey();
+    if (nextKey !== lastNotificationsSnapshotKey) {
+      lastNotificationsSnapshotKey = nextKey;
+      if (typeof renderNotificationsPage === 'function') {
+        renderNotificationsPage();
+      }
+    }
+  }
+
+  window.startNotificationsLiveRefresh = function() {
+    if (notificationsLiveTimer) clearInterval(notificationsLiveTimer);
+    lastNotificationsSnapshotKey = '';
+    tickNotificationsLiveRefresh();
+    notificationsLiveTimer = setInterval(tickNotificationsLiveRefresh, NOTIFS_REFRESH_INTERVAL_MS);
+  };
+
+  window.forceRefreshNotificationsNow = function() {
+    lastNotificationsSnapshotKey = '';
+    tickNotificationsLiveRefresh();
+  };
+
+  if (typeof renderNotificationsPage === 'function') {
+    const __origRenderNotifs = renderNotificationsPage;
+    renderNotificationsPage = function() {
+      const res = __origRenderNotifs.apply(this, arguments);
+      lastNotificationsSnapshotKey = computeNotificationsSnapshotKey();
+      return res;
+    };
+  }
+
+  if (typeof switchPage === 'function') {
+    const __origSwitchPage = switchPage;
+    switchPage = function(pageName) {
+      const res = __origSwitchPage.apply(this, arguments);
+      if (pageName === 'notifications') {
+        window.forceRefreshNotificationsNow();
+      }
+      return res;
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    window.startNotificationsLiveRefresh();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      window.forceRefreshNotificationsNow();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
