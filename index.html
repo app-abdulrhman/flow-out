@@ -4216,6 +4216,247 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
+<!-- ==================== STRICT: حوالة واردة OR شراء ONLY ==================== -->
+<script>
+(function() {
+  const QUEUE_KEY = 'flowout_pending_sms_queue_v1';
+  const NOTIFS_TS_KEY = 'flowout_notifications_updated_at_v1';
+
+  function getTxTypeIfAllowed(rawText) {
+    const clean = (typeof toEnglishDigits === 'function' ? toEnglishDigits(rawText || '') : String(rawText || '')).trim();
+    if (!clean) return null;
+
+    const isIncomingTransfer = /حوالة\s*واردة/i.test(clean);
+    const isPurchase = /(?:^|[\s:،\-])شراء(?:$|[\s:،\-])|عملية\s*شراء|بطاقة\s*شراء/i.test(clean);
+
+    if (isIncomingTransfer) return 'incoming_transfer';
+    if (isPurchase) return 'purchase';
+    return null;
+  }
+
+  function extractAmountAndMeta(rawText, txType) {
+    const clean = (typeof toEnglishDigits === 'function' ? toEnglishDigits(rawText || '') : String(rawText || '')).trim();
+    const base = (typeof parseBankSmsText === 'function')
+      ? parseBankSmsText(clean)
+      : { amount: null, merchant: '', cardLast4: '' };
+
+    let amount = base.amount;
+    let merchant = (base.merchant || '').trim();
+    let cardLast4 = (base.cardLast4 || '').trim();
+
+    if (!cardLast4) {
+      const mCard = clean.match(/(?:بطاقة|بطاقه|حساب|[\*xX•]{2,6})\s*[:\-]?\s*[\*xX•#]*(\d{4})\b/i);
+      if (mCard && mCard[1]) cardLast4 = mCard[1];
+    }
+
+    if (amount === null || isNaN(amount) || amount <= 0) {
+      const mAmt = clean.match(/(?:مبلغ|المبلغ|بمبلغ|قدرها|بقيمة|sar|ر\.س|ريال)\s*[:\-]?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i)
+        || clean.match(/([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:sar|ر\.س|ريال)/i);
+      if (mAmt && mAmt[1]) {
+        const val = parseFloat(mAmt[1].replace(/,/g, ''));
+        if (!isNaN(val) && val > 0) amount = val;
+      }
+    }
+
+    if (txType === 'incoming_transfer') {
+      if (!merchant) {
+        const mFrom = clean.match(/(?:من|مرسل|محول\s*من|من\s*حساب)\s*[:\-]?\s*([^\n\r،,.;]{2,40})/i);
+        merchant = (mFrom && mFrom[1]) ? mFrom[1].trim() : 'حوالة واردة';
+      }
+    } else if (!merchant) {
+      merchant = (typeof t === 'function') ? t('defaultPurchaseMerchant') : 'شراء';
+    }
+
+    return { amount, merchant, cardLast4, txType };
+  }
+
+  function readQueue() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeQueue(arr) {
+    try {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      if (typeof updatePendingSmsLockBadge === 'function') updatePendingSmsLockBadge();
+    } catch (_) {}
+  }
+
+  window.ingestBackgroundSmsBatch = function(items) {
+    if (!Array.isArray(items) || items.length === 0) return;
+
+    const queue = readQueue();
+    const existingLog = (typeof getNotificationsLog === 'function') ? getNotificationsLog() : [];
+    let hasNew = false;
+
+    items.forEach((item) => {
+      const rawText = (typeof toEnglishDigits === 'function' ? toEnglishDigits(item && item.text ? item.text : '') : String(item && item.text ? item.text : '')).trim();
+      if (!rawText) return;
+
+      const txType = getTxTypeIfAllowed(rawText);
+      if (!txType) return;
+
+      const itemId = item.id || ('sms_bg_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+      const ts = Number(item.receivedAt) || Date.now();
+
+      const exists = queue.some(q => q && (q.id === itemId || q.text === rawText))
+        || existingLog.some(n => n && (n.id === itemId || (n.text === rawText && Math.abs(Number(n.receivedAt || 0) - ts) < 15000)));
+      if (exists) return;
+
+      const info = extractAmountAndMeta(rawText, txType);
+      queue.push({ id: itemId, text: rawText, receivedAt: ts, txType });
+
+      if (typeof addOrUpdateNotificationEntry === 'function') {
+        addOrUpdateNotificationEntry({
+          id: itemId,
+          text: rawText,
+          receivedAt: ts,
+          status: 'queued',
+          txType,
+          amount: info.amount,
+          merchant: info.merchant,
+          cardLast4: info.cardLast4,
+          read: false
+        });
+      }
+      hasNew = true;
+    });
+
+    if (hasNew) {
+      writeQueue(queue);
+      try { localStorage.setItem(NOTIFS_TS_KEY, String(Date.now())); } catch (_) {}
+      if (typeof window.forceRefreshNotificationsNow === 'function') window.forceRefreshNotificationsNow();
+
+      const pinScreen = document.getElementById('pin-screen');
+      if (pinScreen && pinScreen.classList.contains('hidden') && typeof processPendingSmsQueueAfterUnlock === 'function') {
+        processPendingSmsQueueAfterUnlock();
+      }
+    }
+  };
+
+  window.processPendingSmsQueueAfterUnlock = function() {
+    const pinScreen = document.getElementById('pin-screen');
+    if (pinScreen && !pinScreen.classList.contains('hidden')) {
+      if (typeof updatePendingSmsLockBadge === 'function') updatePendingSmsLockBadge();
+      return;
+    }
+
+    if (typeof captureIncomingSmsToQueue === 'function') {
+      captureIncomingSmsToQueue();
+    }
+
+    const queue = readQueue();
+    if (!queue.length) return;
+
+    const curr = (typeof t === 'function') ? t('currencySymbol') : 'ر.س';
+    let savedPurchases = 0;
+    let loggedTransfers = 0;
+    let needsReview = 0;
+    let lastMsg = '';
+
+    queue.forEach((item, idx) => {
+      const rawText = (typeof toEnglishDigits === 'function' ? toEnglishDigits(item && item.text ? item.text : '') : String(item && item.text ? item.text : '')).trim();
+      if (!rawText) return;
+
+      const txType = item.txType || getTxTypeIfAllowed(rawText);
+      if (!txType) return;
+
+      const info = extractAmountAndMeta(rawText, txType);
+      const matched = (typeof findMatchingListByCardLast4 === 'function')
+        ? findMatchingListByCardLast4(info.cardLast4, rawText)
+        : null;
+
+      if (txType === 'purchase' && matched && matched.bucket && matched.list && info.amount !== null && info.amount > 0) {
+        if (matched.year && matched.month && state && (state.selectedYear !== matched.year || state.selectedMonth !== matched.month)) {
+          state.years[matched.year] = true;
+          state.selectedYear = matched.year;
+          state.selectedMonth = matched.month;
+          if (typeof ensureMonthBucket === 'function') ensureMonthBucket(matched.year, matched.month);
+        }
+
+        const txDateObj = item.receivedAt ? new Date(item.receivedAt) : new Date();
+        matched.bucket.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+          listId: matched.list.id,
+          amount: info.amount,
+          merchant: info.merchant,
+          date: (typeof getFormattedEnglishDate === 'function') ? getFormattedEnglishDate(txDateObj) : '',
+          sms: rawText
+        });
+
+        if (typeof addOrUpdateNotificationEntry === 'function') {
+          addOrUpdateNotificationEntry({
+            id: item.id,
+            text: rawText,
+            receivedAt: item.receivedAt || Date.now(),
+            status: 'saved',
+            txType: 'purchase',
+            amount: info.amount,
+            merchant: info.merchant,
+            cardLast4: matched.card || info.cardLast4 || '',
+            listName: matched.list.name,
+            periodLabel: matched.periodLabel || ((typeof getActivePeriodLabel === 'function') ? getActivePeriodLabel() : '')
+          });
+        }
+
+        savedPurchases++;
+        lastMsg = `${formatEnglishNumber(info.amount)} ${curr} (${info.merchant}) → "${matched.list.name}"`;
+      } else if (txType === 'incoming_transfer' && info.amount !== null && info.amount > 0) {
+        if (typeof addOrUpdateNotificationEntry === 'function') {
+          addOrUpdateNotificationEntry({
+            id: item.id,
+            text: rawText,
+            receivedAt: item.receivedAt || Date.now(),
+            status: 'saved',
+            txType: 'incoming_transfer',
+            amount: info.amount,
+            merchant: info.merchant || 'حوالة واردة',
+            cardLast4: info.cardLast4 || '',
+            listName: matched && matched.list ? matched.list.name : 'حوالة واردة',
+            periodLabel: (matched && matched.periodLabel) || ((typeof getActivePeriodLabel === 'function') ? getActivePeriodLabel() : '')
+          });
+        }
+        loggedTransfers++;
+        lastMsg = `حوالة واردة: +${formatEnglishNumber(info.amount)} ${curr}`;
+      } else {
+        if (typeof addOrUpdateNotificationEntry === 'function') {
+          addOrUpdateNotificationEntry({
+            id: item.id,
+            text: rawText,
+            receivedAt: item.receivedAt || Date.now(),
+            status: 'review',
+            txType,
+            amount: info.amount,
+            merchant: info.merchant || '',
+            cardLast4: info.cardLast4 || ''
+          });
+        }
+        needsReview++;
+      }
+    });
+
+    writeQueue([]);
+
+    if (savedPurchases > 0 && typeof saveState === 'function') saveState();
+    if ((savedPurchases > 0 || loggedTransfers > 0 || needsReview > 0) && typeof renderAll === 'function') renderAll();
+
+    if (typeof showToast === 'function') {
+      if (savedPurchases > 0) {
+        showToast(`تم الخصم والحفظ تلقائياً: ${lastMsg}`, 'success');
+      } else if (loggedTransfers > 0) {
+        showToast(`تم تسجيل ${lastMsg} في الإشعارات`, 'success');
+      } else if (needsReview > 0) {
+        showToast(`تمت إضافة ${needsReview} عملية إلى الإشعارات للمراجعة`, 'error');
+      }
+    }
+  };
+})();
+</script>
+
 <!-- ==================== 12. LIVE 500MS NOTIFICATIONS REFRESH ==================== -->
 <script>
 (function() {
