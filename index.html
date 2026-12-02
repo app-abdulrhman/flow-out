@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>الإدارة المالية الذكية</title>
+<title>FLOW OUT</title>
 
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -1000,7 +1000,10 @@ import {
   doc,
   getDoc,
   setDoc,
-  onSnapshot
+  onSnapshot,
+  collection,
+  getDocs,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1277,6 +1280,54 @@ try {
 
       updateSyncBadge('synced');
 
+
+      // Listen for background SMS pushed via iOS Shortcuts REST POST into sms_inbox subcollection
+      const smsInboxColRef = collection(db, VAULT_COLLECTION, VAULT_KEY, "sms_inbox");
+
+      const handleSmsInboxSnapshot = async (inboxSnap) => {
+        if (!inboxSnap || inboxSnap.empty) return;
+        const incomingItems = [];
+        const docsToDelete = [];
+
+        inboxSnap.forEach((docSnap) => {
+          const data = docSnap.data() || {};
+          const rawText = typeof data.text === 'string' ? data.text.trim() : '';
+          if (rawText) {
+            let receivedMs = Date.now();
+            if (docSnap.createTime && typeof docSnap.createTime.toMillis === 'function') {
+              receivedMs = docSnap.createTime.toMillis();
+            }
+            incomingItems.push({
+              id: 'sms_bg_' + docSnap.id,
+              text: rawText,
+              receivedAt: receivedMs
+            });
+          }
+          docsToDelete.push(docSnap.ref);
+        });
+
+        if (incomingItems.length > 0 && typeof window.ingestBackgroundSmsBatch === 'function') {
+          window.ingestBackgroundSmsBatch(incomingItems);
+        }
+
+        for (const ref of docsToDelete) {
+          try { await deleteDoc(ref); } catch (_) {}
+        }
+      };
+
+      try {
+        const initialInbox = await getDocs(smsInboxColRef);
+        await handleSmsInboxSnapshot(initialInbox);
+      } catch (e) {
+        console.warn('Initial sms_inbox read error:', e);
+      }
+
+      onSnapshot(smsInboxColRef, (inboxSnap) => {
+        handleSmsInboxSnapshot(inboxSnap);
+      }, (err) => {
+        console.warn('sms_inbox listener error:', err);
+      });
+
       onSnapshot(vaultDocRef, (snapshot) => {
         if (!snapshot.exists()) {
           updateSyncBadge('synced');
@@ -1323,7 +1374,7 @@ let activePageName = 'dashboard';
 
 const I18N_DICT = {
 ar: {
-pageTitle: 'الإدارة المالية الشخصية الذكية',
+pageTitle: 'FLOW OUT — الإدارة المالية الشخصية الذكية',
 langToggleText: 'EN',
 pinGateSubtitle: 'بوابة الحماية الشخصية',
 pinEnterTitle: 'أدخل رمز الدخول المكون من <span class="tabular-nums">4</span> أرقام',
@@ -3862,6 +3913,56 @@ function updatePendingSmsLockBadge() {
     badge.classList.add('hidden');
   }
 }
+
+
+window.ingestBackgroundSmsBatch = function(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const queue = getPendingSmsQueue();
+  const existingLog = getNotificationsLog();
+  let addedAny = false;
+
+  items.forEach((item) => {
+    const cleaned = toEnglishDigits(item && item.text ? item.text : '').trim();
+    if (!cleaned) return;
+    const itemId = item.id || ('sms_bg_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+    const ts = Number(item.receivedAt) || Date.now();
+
+    const alreadyQueued = queue.some(q => q && q.id === itemId);
+    const alreadyLogged = existingLog.some(n => n && n.id === itemId);
+    if (alreadyQueued || alreadyLogged) return;
+
+    const previewParsed = parseBankSmsText(cleaned);
+    queue.push({
+      id: itemId,
+      text: cleaned,
+      receivedAt: ts
+    });
+
+    addOrUpdateNotificationEntry({
+      id: itemId,
+      text: cleaned,
+      receivedAt: ts,
+      status: 'queued',
+      amount: previewParsed.amount,
+      merchant: previewParsed.merchant,
+      cardLast4: previewParsed.cardLast4,
+      read: false
+    });
+
+    addedAny = true;
+  });
+
+  if (addedAny) {
+    savePendingSmsQueue(queue);
+    if (typeof window.forceRefreshNotificationsNow === 'function') {
+      window.forceRefreshNotificationsNow();
+    }
+    const pinScreen = document.getElementById('pin-screen');
+    if (pinScreen && pinScreen.classList.contains('hidden')) {
+      processPendingSmsQueueAfterUnlock();
+    }
+  }
+};
 
 function captureIncomingSmsToQueue() {
   try {
