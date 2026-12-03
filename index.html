@@ -1291,7 +1291,11 @@ try {
 
         inboxSnap.forEach((docSnap) => {
           const data = docSnap.data() || {};
-          const rawText = typeof data.text === 'string' ? data.text.trim() : '';
+          const directText = typeof data.text === 'string' ? data.text.trim() : '';
+          const restText = (data.fields && data.fields.text && typeof data.fields.text.stringValue === 'string')
+            ? data.fields.text.stringValue.trim()
+            : '';
+          const rawText = directText || restText;
           if (rawText) {
             let receivedMs = Date.now();
             if (docSnap.createTime && typeof docSnap.createTime.toMillis === 'function') {
@@ -3851,14 +3855,49 @@ function renderNotificationsPage() {
           ${escapeHtml(item.text || '')}
         </div>
 
-        ${item.status === 'review' ? `
-          <div class="pt-1 flex justify-end">
-            <button type="button" onclick="openNotificationForManualReview('${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
-              <i class="ph-bold ph-arrow-square-out text-sm"></i>
-              <span>${currentLang === 'en' ? 'Assign to List' : 'تعيين لقائمة يدوياً'}</span>
-            </button>
-          </div>
-        ` : ''}
+        ${(() => {
+          const listedOpts = (typeof window.getFlowOutAllListedListsOptions === 'function')
+            ? window.getFlowOutAllListedListsOptions()
+            : [];
+          const hasAmount = (item.amount !== null && item.amount !== undefined && Number(item.amount) > 0);
+          const selectId = 'notif-move-select-' + item.id;
+
+          if (listedOpts.length === 0) {
+            return `
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-400">${currentLang === 'en' ? 'No listed lists available yet' : 'لا توجد قوائم مدرجة بعد'}</span>
+                ${item.status === 'review' ? `
+                  <button type="button" onclick="openNotificationForManualReview('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-emerald-700 text-xs font-extrabold transition">
+                    ${currentLang === 'en' ? 'Go to Home' : 'الذهاب للرئيسية'}
+                  </button>
+                ` : ''}
+              </div>
+            `;
+          }
+
+          const optionsHtml = listedOpts.map(opt => {
+            const cardTag = opt.cardLast4 ? ` •••• ${opt.cardLast4}` : '';
+            const remTag = ` (${formatEnglishNumber(opt.remaining)} ${curr})`;
+            const isCurrent = item.sourceListId && item.sourceListId === opt.listId && item.sourcePeriodKey === opt.periodKey;
+            return `<option value="${escapeHtml(opt.compositeId)}" ${isCurrent ? 'selected' : ''}>${escapeHtml(opt.listName)} — ${escapeHtml(opt.periodLabel)}${escapeHtml(cardTag)}${escapeHtml(remTag)}</option>`;
+          }).join('');
+
+          return `
+            <div class="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <label for="${selectId}" class="sr-only">${currentLang === 'en' ? 'Move deduction to listed list' : 'نقل الخصمية إلى قائمة مدرجة'}</label>
+                <select id="${selectId}" ${!hasAmount ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="">${currentLang === 'en' ? 'Select a listed list...' : 'اختر قائمة مدرجة لنقل الخصمية...'}</option>
+                  ${optionsHtml}
+                </select>
+              </div>
+              <button type="button" ${!hasAmount ? 'disabled' : ''} onclick="(function(){ const sel = document.getElementById('${selectId}'); if(sel && sel.value && typeof window.moveNotificationDeductionToList === 'function'){ window.moveNotificationDeductionToList('${item.id}', sel.value); } else if(typeof showToast === 'function'){ showToast('${currentLang === 'en' ? 'Please choose a list first' : 'اختر قائمة أولاً لنقل الخصمية'}', 'error'); } })()" class="px-3.5 py-2 rounded-xl ${hasAmount ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition">
+                <i class="ph-bold ph-arrows-left-right text-sm"></i>
+                <span>${currentLang === 'en' ? 'Move Deduction' : 'نقل الخصمية'}</span>
+              </button>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }).join('');
@@ -4216,7 +4255,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<!-- ==================== STRICT: حوالة واردة OR شراء ONLY ==================== -->
+<!-- ==================== STRICT: حوالة واردة OR شراء ONLY + ACTUAL YEAR/MONTH CARD MATCH ==================== -->
 <script>
 (function() {
   const QUEUE_KEY = 'flowout_pending_sms_queue_v1';
@@ -4242,10 +4281,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
     let amount = base.amount;
     let merchant = (base.merchant || '').trim();
-    let cardLast4 = (base.cardLast4 || '').trim();
+    let cardLast4 = (typeof sanitizeIntegerInput === 'function' ? sanitizeIntegerInput(base.cardLast4 || '') : String(base.cardLast4 || '')).slice(-4);
 
     if (!cardLast4) {
-      const mCard = clean.match(/(?:بطاقة|بطاقه|حساب|[\*xX•]{2,6})\s*[:\-]?\s*[\*xX•#]*(\d{4})\b/i);
+      const mCard = clean.match(/(?:بطاقة|بطاقه|البطاقة|البطاقه|حساب|[\*xX•]{2,6})\s*[:\-]?\s*[\*xX•#]*(\d{4})\b/i);
       if (mCard && mCard[1]) cardLast4 = mCard[1];
     }
 
@@ -4269,6 +4308,211 @@ window.addEventListener('DOMContentLoaded', () => {
 
     return { amount, merchant, cardLast4, txType };
   }
+
+  function getActualYearMonthFromTs(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    const year = String(d.getFullYear());
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const periodKey = `${year}-${month}`;
+    const mObj = (typeof GREGORIAN_MONTHS !== 'undefined')
+      ? GREGORIAN_MONTHS.find(m => m.key === month)
+      : null;
+    const periodLabel = `${mObj ? mObj.short : month} ${year}`;
+    return { year, month, periodKey, periodLabel, dateObj: d };
+  }
+
+  // Strictly match cardLast4 against lists in the ACTUAL year & month of the message
+  function findMatchingListInActualPeriod(cardLast4, smsRawText, receivedAtTs) {
+    const cleanCard = (typeof sanitizeIntegerInput === 'function' ? sanitizeIntegerInput(cardLast4 || '') : String(cardLast4 || '')).slice(-4);
+    const { year, month, periodKey, periodLabel } = getActualYearMonthFromTs(receivedAtTs);
+
+    if (!state || !state.monthlyData || !state.monthlyData[periodKey]) {
+      return null;
+    }
+
+    const actualBucket = state.monthlyData[periodKey];
+    if (!actualBucket || !Array.isArray(actualBucket.lists) || actualBucket.lists.length === 0) {
+      return null;
+    }
+
+    const periodListsWithCard = actualBucket.lists
+      .map(l => ({
+        list: l,
+        card: (typeof sanitizeIntegerInput === 'function' ? sanitizeIntegerInput(l.cardLast4 || '') : String(l.cardLast4 || '')).slice(-4)
+      }))
+      .filter(x => x.card.length === 4);
+
+    if (periodListsWithCard.length === 0) {
+      return null;
+    }
+
+    if (cleanCard.length === 4) {
+      const direct = periodListsWithCard.find(x => x.card === cleanCard);
+      if (direct) {
+        return {
+          card: direct.card,
+          bucket: actualBucket,
+          list: direct.list,
+          periodKey,
+          periodLabel,
+          year,
+          month
+        };
+      }
+      return null;
+    }
+
+    const cleanSmsDigits = (typeof toEnglishDigits === 'function' ? toEnglishDigits(smsRawText || '') : String(smsRawText || ''));
+    if (cleanSmsDigits) {
+      for (const x of periodListsWithCard) {
+        const cardBoundaryRegex = new RegExp(`(?:^|[^0-9])${x.card}(?:$|[^0-9])`);
+        if (cardBoundaryRegex.test(cleanSmsDigits)) {
+          return {
+            card: x.card,
+            bucket: actualBucket,
+            list: x.list,
+            periodKey,
+            periodLabel,
+            year,
+            month
+          };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function getAllListedListsOptions() {
+    const options = [];
+    if (!state || !state.monthlyData || typeof state.monthlyData !== 'object') return options;
+
+    const keys = Object.keys(state.monthlyData).sort().reverse();
+    keys.forEach(periodKey => {
+      const b = state.monthlyData[periodKey];
+      if (!b || !Array.isArray(b.lists) || b.lists.length === 0) return;
+      const parts = periodKey.split('-');
+      const yr = parts[0] || '';
+      const mo = parts[1] || '';
+      const mObj = (typeof GREGORIAN_MONTHS !== 'undefined')
+        ? GREGORIAN_MONTHS.find(m => m.key === mo)
+        : null;
+      const periodLabel = `${mObj ? mObj.short : mo} ${yr}`;
+
+      b.lists.forEach(lst => {
+        const spent = Array.isArray(b.transactions)
+          ? b.transactions.filter(t => t && t.listId === lst.id).reduce((s, t) => s + (Number(t.amount) || 0), 0)
+          : 0;
+        const budget = Number(lst.budget) || 0;
+        const remaining = budget - spent;
+        const card4 = (typeof sanitizeIntegerInput === 'function' ? sanitizeIntegerInput(lst.cardLast4 || '') : String(lst.cardLast4 || '')).slice(-4);
+        options.push({
+          compositeId: `${periodKey}::${lst.id}`,
+          periodKey,
+          periodLabel,
+          listId: lst.id,
+          listName: lst.name || '',
+          cardLast4: card4,
+          remaining
+        });
+      });
+    });
+
+    return options;
+  }
+
+  window.getFlowOutAllListedListsOptions = getAllListedListsOptions;
+
+  window.moveNotificationDeductionToList = function(notifId, compositeTargetId) {
+    if (!notifId || !compositeTargetId || !state || !state.monthlyData) return;
+    const allNotifs = (typeof getNotificationsLog === 'function') ? getNotificationsLog() : [];
+    const notif = allNotifs.find(n => n && n.id === notifId);
+    if (!notif) return;
+
+    const splitIdx = compositeTargetId.indexOf('::');
+    if (splitIdx === -1) return;
+    const targetPeriodKey = compositeTargetId.slice(0, splitIdx);
+    const targetListId = compositeTargetId.slice(splitIdx + 2);
+
+    const targetBucket = state.monthlyData[targetPeriodKey];
+    if (!targetBucket || !Array.isArray(targetBucket.lists)) return;
+    const targetList = targetBucket.lists.find(l => l && l.id === targetListId);
+    if (!targetList) return;
+
+    const info = extractAmountAndMeta(notif.text || '', notif.txType || getTxTypeIfAllowed(notif.text || '') || 'purchase');
+    const amountVal = (notif.amount !== null && notif.amount !== undefined && Number(notif.amount) > 0)
+      ? Number(notif.amount)
+      : (info.amount || 0);
+
+    if (!amountVal || amountVal <= 0) {
+      if (typeof showToast === 'function') {
+        showToast(currentLang === 'en' ? 'No valid amount found in notification to move' : 'لا يوجد مبلغ صالح في الإشعار لنقله', 'error');
+      }
+      return;
+    }
+
+    // Remove previous deduction if this notification already had a transaction recorded
+    if (notif.txId) {
+      const srcKey = notif.sourcePeriodKey || targetPeriodKey;
+      const srcBucket = state.monthlyData[srcKey];
+      if (srcBucket && Array.isArray(srcBucket.transactions)) {
+        srcBucket.transactions = srcBucket.transactions.filter(tx => tx && tx.id !== notif.txId);
+      }
+    }
+
+    if (!Array.isArray(targetBucket.transactions)) targetBucket.transactions = [];
+    const newTxId = notif.txId || ('tx_' + Date.now() + '_' + Math.floor(Math.random() * 10000));
+    const merchantLabel = notif.merchant || info.merchant || ((typeof t === 'function') ? t('defaultPurchaseMerchant') : 'شراء');
+    const txDateStr = (typeof getFormattedEnglishDate === 'function')
+      ? getFormattedEnglishDate(new Date(Number(notif.receivedAt) || Date.now()))
+      : '';
+
+    targetBucket.transactions.unshift({
+      id: newTxId,
+      listId: targetList.id,
+      amount: amountVal,
+      merchant: merchantLabel,
+      date: txDateStr,
+      sms: notif.text || ''
+    });
+
+    const parts = targetPeriodKey.split('-');
+    const yr = parts[0] || '';
+    const mo = parts[1] || '';
+    const mObj = (typeof GREGORIAN_MONTHS !== 'undefined') ? GREGORIAN_MONTHS.find(m => m.key === mo) : null;
+    const targetPeriodLabel = `${mObj ? mObj.short : mo} ${yr}`;
+
+    if (typeof saveState === 'function') saveState();
+
+    if (typeof addOrUpdateNotificationEntry === 'function') {
+      addOrUpdateNotificationEntry({
+        ...notif,
+        status: 'saved',
+        amount: amountVal,
+        merchant: merchantLabel,
+        cardLast4: notif.cardLast4 || info.cardLast4 || targetList.cardLast4 || '',
+        listName: targetList.name,
+        periodLabel: targetPeriodLabel,
+        txId: newTxId,
+        sourcePeriodKey: targetPeriodKey,
+        sourceListId: targetList.id,
+        read: true
+      });
+    }
+
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof window.forceRefreshNotificationsNow === 'function') window.forceRefreshNotificationsNow();
+
+    if (typeof showToast === 'function') {
+      const curr = (typeof t === 'function') ? t('currencySymbol') : 'ر.س';
+      showToast(
+        currentLang === 'en'
+          ? `Moved ${formatEnglishNumber(amountVal)} ${curr} to "${targetList.name}"`
+          : `تم نقل الخصمية (${formatEnglishNumber(amountVal)} ${curr}) إلى قائمة "${targetList.name}"`,
+        'success'
+      );
+    }
+  };
 
   function readQueue() {
     try {
@@ -4365,26 +4609,20 @@ window.addEventListener('DOMContentLoaded', () => {
       const txType = item.txType || getTxTypeIfAllowed(rawText);
       if (!txType) return;
 
+      const receivedTs = Number(item.receivedAt) || Date.now();
+      const actualPeriod = getActualYearMonthFromTs(receivedTs);
       const info = extractAmountAndMeta(rawText, txType);
-      const matched = (typeof findMatchingListByCardLast4 === 'function')
-        ? findMatchingListByCardLast4(info.cardLast4, rawText)
-        : null;
+      const matched = findMatchingListInActualPeriod(info.cardLast4, rawText, receivedTs);
 
       if (txType === 'purchase' && matched && matched.bucket && matched.list && info.amount !== null && info.amount > 0) {
-        if (matched.year && matched.month && state && (state.selectedYear !== matched.year || state.selectedMonth !== matched.month)) {
-          state.years[matched.year] = true;
-          state.selectedYear = matched.year;
-          state.selectedMonth = matched.month;
-          if (typeof ensureMonthBucket === 'function') ensureMonthBucket(matched.year, matched.month);
-        }
-
-        const txDateObj = item.receivedAt ? new Date(item.receivedAt) : new Date();
+        const txId = 'tx_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000);
+        if (!Array.isArray(matched.bucket.transactions)) matched.bucket.transactions = [];
         matched.bucket.transactions.unshift({
-          id: 'tx_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+          id: txId,
           listId: matched.list.id,
           amount: info.amount,
           merchant: info.merchant,
-          date: (typeof getFormattedEnglishDate === 'function') ? getFormattedEnglishDate(txDateObj) : '',
+          date: (typeof getFormattedEnglishDate === 'function') ? getFormattedEnglishDate(actualPeriod.dateObj) : '',
           sms: rawText
         });
 
@@ -4392,47 +4630,52 @@ window.addEventListener('DOMContentLoaded', () => {
           addOrUpdateNotificationEntry({
             id: item.id,
             text: rawText,
-            receivedAt: item.receivedAt || Date.now(),
+            receivedAt: receivedTs,
             status: 'saved',
             txType: 'purchase',
             amount: info.amount,
             merchant: info.merchant,
             cardLast4: matched.card || info.cardLast4 || '',
             listName: matched.list.name,
-            periodLabel: matched.periodLabel || ((typeof getActivePeriodLabel === 'function') ? getActivePeriodLabel() : '')
+            periodLabel: matched.periodLabel,
+            txId,
+            sourcePeriodKey: matched.periodKey,
+            sourceListId: matched.list.id
           });
         }
 
         savedPurchases++;
-        lastMsg = `${formatEnglishNumber(info.amount)} ${curr} (${info.merchant}) → "${matched.list.name}"`;
+        lastMsg = `${formatEnglishNumber(info.amount)} ${curr} (${info.merchant}) → "${matched.list.name}" (${matched.periodLabel})`;
       } else if (txType === 'incoming_transfer' && info.amount !== null && info.amount > 0) {
         if (typeof addOrUpdateNotificationEntry === 'function') {
           addOrUpdateNotificationEntry({
             id: item.id,
             text: rawText,
-            receivedAt: item.receivedAt || Date.now(),
+            receivedAt: receivedTs,
             status: 'saved',
             txType: 'incoming_transfer',
             amount: info.amount,
             merchant: info.merchant || 'حوالة واردة',
             cardLast4: info.cardLast4 || '',
             listName: matched && matched.list ? matched.list.name : 'حوالة واردة',
-            periodLabel: (matched && matched.periodLabel) || ((typeof getActivePeriodLabel === 'function') ? getActivePeriodLabel() : '')
+            periodLabel: (matched && matched.periodLabel) || actualPeriod.periodLabel
           });
         }
         loggedTransfers++;
         lastMsg = `حوالة واردة: +${formatEnglishNumber(info.amount)} ${curr}`;
       } else {
+        // Card number not found in lists for actual year & month -> put in 'review' (تحتاج مراجعة)
         if (typeof addOrUpdateNotificationEntry === 'function') {
           addOrUpdateNotificationEntry({
             id: item.id,
             text: rawText,
-            receivedAt: item.receivedAt || Date.now(),
+            receivedAt: receivedTs,
             status: 'review',
             txType,
             amount: info.amount,
             merchant: info.merchant || '',
-            cardLast4: info.cardLast4 || ''
+            cardLast4: info.cardLast4 || '',
+            periodLabel: actualPeriod.periodLabel
           });
         }
         needsReview++;
@@ -4450,7 +4693,7 @@ window.addEventListener('DOMContentLoaded', () => {
       } else if (loggedTransfers > 0) {
         showToast(`تم تسجيل ${lastMsg} في الإشعارات`, 'success');
       } else if (needsReview > 0) {
-        showToast(`تمت إضافة ${needsReview} عملية إلى الإشعارات للمراجعة`, 'error');
+        showToast(`تمت إضافة ${needsReview} رسالة إلى "تحتاج مراجعة" (رقم البطاقة غير موجود في قوائم الشهر الحالي)`, 'error');
       }
     }
   };
