@@ -1061,7 +1061,9 @@ import {
   onSnapshot,
   collection,
   getDocs,
-  deleteDoc
+  deleteDoc,
+  updateDoc,
+  deleteField
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1126,7 +1128,7 @@ window.getCloudConnectionDiagnostics = () => ({
   docPath: `${VAULT_COLLECTION}/${VAULT_KEY}`
 });
 
-function buildVaultPayload(nowTs) {
+function buildVaultPayload(nowTs, existingSnapData = null) {
   const currentState = window.getFlowOutState ? window.getFlowOutState() : {
     years: {},
     selectedYear: null,
@@ -1148,14 +1150,46 @@ function buildVaultPayload(nowTs) {
     }
   } catch (_) {}
 
+  let deletedNotifIds = [];
+  try {
+    const rawDel = localStorage.getItem('flowout_deleted_notif_ids_v1');
+    if (rawDel) {
+      const parsedDel = JSON.parse(rawDel);
+      if (Array.isArray(parsedDel)) deletedNotifIds = parsedDel.slice(-500);
+    }
+  } catch (_) {}
+
+  const notificationsClearedAt = Number(localStorage.getItem('flowout_notifications_cleared_at_v1') || 0);
   const notificationsUpdatedAt = Number(localStorage.getItem('flowout_notifications_updated_at_v1') || 0);
 
+  const yearsPayload = Object.assign({}, currentState.years || {});
+  const monthlyPayload = Object.assign({}, currentState.monthlyData || {});
+
+  if (existingSnapData && typeof existingSnapData === 'object') {
+    if (existingSnapData.years && typeof existingSnapData.years === 'object') {
+      Object.keys(existingSnapData.years).forEach(yrKey => {
+        if (!Object.prototype.hasOwnProperty.call(yearsPayload, yrKey)) {
+          yearsPayload[yrKey] = deleteField();
+        }
+      });
+    }
+    if (existingSnapData.monthlyData && typeof existingSnapData.monthlyData === 'object') {
+      Object.keys(existingSnapData.monthlyData).forEach(mKey => {
+        if (!Object.prototype.hasOwnProperty.call(monthlyPayload, mKey)) {
+          monthlyPayload[mKey] = deleteField();
+        }
+      });
+    }
+  }
+
   return {
-    years: currentState.years || {},
+    years: yearsPayload,
     selectedYear: currentState.selectedYear || null,
     selectedMonth: currentState.selectedMonth || null,
-    monthlyData: currentState.monthlyData || {},
+    monthlyData: monthlyPayload,
     notificationsLog: notificationsLog,
+    deletedNotifIds: deletedNotifIds,
+    notificationsClearedAt: notificationsClearedAt || 0,
     notificationsUpdatedAt: notificationsUpdatedAt || nowTs,
     preferences: {
       pin: pin,
@@ -1186,8 +1220,10 @@ async function pushFullVaultToCloud(forceImmediate = false) {
       lastLocalMutationTs = nowTs;
       localStorage.setItem('flowout_last_mutation_ts', String(nowTs));
 
-      const payload = buildVaultPayload(nowTs);
-      await setDoc(vaultDocRef, payload, { merge: true });
+      const payload = buildVaultPayload(nowTs, null);
+      // Full authoritative replace so deletions of years, months, lists, transactions,
+      // checklist items, and notifications are NEVER resurrected by merge:true
+      await setDoc(vaultDocRef, payload, { merge: false });
 
       lastCloudError = '';
       localStorage.removeItem('flowout_pin_dirty_v1');
@@ -1209,6 +1245,46 @@ async function pushFullVaultToCloud(forceImmediate = false) {
 
 window.syncFlowOutToCloud = (immediate = false) => {
   pushFullVaultToCloud(immediate);
+};
+
+window.deleteYearKeysFromCloud = async (year, monthKeys = []) => {
+  if (!vaultDocRef || !year) return;
+  try {
+    updateSyncBadge('syncing');
+    const authInstance = getAuth();
+    if (authInstance && !authInstance.currentUser) {
+      await signInAnonymously(authInstance);
+    }
+    const updates = { [`years.${year}`]: deleteField(), updatedAt: Date.now() };
+    monthKeys.forEach(mk => { updates[`monthlyData.${mk}`] = deleteField(); });
+    await updateDoc(vaultDocRef, updates);
+    lastLocalMutationTs = Date.now();
+    localStorage.setItem('flowout_last_mutation_ts', String(lastLocalMutationTs));
+    updateSyncBadge('synced');
+  } catch (err) {
+    lastCloudError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'delete_year_error';
+    updateSyncBadge('offline');
+  }
+};
+
+window.deleteVaultPathsFromCloud = async (paths = []) => {
+  if (!vaultDocRef || !Array.isArray(paths) || paths.length === 0) return;
+  try {
+    updateSyncBadge('syncing');
+    const authInstance = getAuth();
+    if (authInstance && !authInstance.currentUser) {
+      await signInAnonymously(authInstance);
+    }
+    const updates = { updatedAt: Date.now() };
+    paths.forEach(p => { if (p) updates[p] = deleteField(); });
+    await updateDoc(vaultDocRef, updates);
+    lastLocalMutationTs = Date.now();
+    localStorage.setItem('flowout_last_mutation_ts', String(lastLocalMutationTs));
+    updateSyncBadge('synced');
+  } catch (err) {
+    lastCloudError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'delete_path_error';
+    updateSyncBadge('offline');
+  }
 };
 
 window.forceReconnectCloudVault = async () => {
@@ -1281,8 +1357,23 @@ function applyRemoteVaultData(remoteData, forceApply = false) {
       });
     }
 
+    if (Array.isArray(remoteData.deletedNotifIds)) {
+      try {
+        const localDel = JSON.parse(localStorage.getItem('flowout_deleted_notif_ids_v1') || '[]');
+        const mergedDel = Array.from(new Set([...(Array.isArray(localDel) ? localDel : []), ...remoteData.deletedNotifIds])).slice(-500);
+        localStorage.setItem('flowout_deleted_notif_ids_v1', JSON.stringify(mergedDel));
+      } catch (_) {}
+    }
+    if (Number(remoteData.notificationsClearedAt || 0) > Number(localStorage.getItem('flowout_notifications_cleared_at_v1') || 0)) {
+      localStorage.setItem('flowout_notifications_cleared_at_v1', String(Number(remoteData.notificationsClearedAt)));
+    }
     if (Array.isArray(remoteData.notificationsLog) && typeof window.applyCloudNotificationsLog === 'function') {
-      window.applyCloudNotificationsLog(remoteData.notificationsLog, Number(remoteData.notificationsUpdatedAt || remoteData.updatedAt || 0));
+      const localClearedAt = Number(localStorage.getItem('flowout_notifications_cleared_at_v1') || 0);
+      const localNotifTs = Number(localStorage.getItem('flowout_notifications_updated_at_v1') || 0);
+      const remoteNotifTs = Number(remoteData.notificationsUpdatedAt || remoteData.updatedAt || 0);
+      if (!(localClearedAt > 0 && localNotifTs >= remoteNotifTs)) {
+        window.applyCloudNotificationsLog(remoteData.notificationsLog, remoteNotifTs);
+      }
     }
   } finally {
     isApplyingRemote = false;
@@ -1373,7 +1464,15 @@ try {
         }
 
         for (const ref of docsToDelete) {
-          try { await deleteDoc(ref); } catch (_) {}
+          let deleted = false;
+          for (let attempt = 0; attempt < 2 && !deleted; attempt++) {
+            try {
+              await deleteDoc(ref);
+              deleted = true;
+            } catch (delErr) {
+              console.warn('sms_inbox deleteDoc retry:', delErr);
+            }
+          }
         }
       };
 
@@ -2427,7 +2526,7 @@ state = getDefaultState();
 saveState(true);
 }
 
-function saveState(skipCloud = false) {
+function saveState(skipCloud = false, immediateCloud = false) {
 try {
 normalizeStateToEnglishDigits(state);
 const toSave = {
@@ -2438,7 +2537,7 @@ monthlyData: state.monthlyData
 };
 localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(toSave));
 if (!skipCloud && typeof window.syncFlowOutToCloud === 'function') {
-window.syncFlowOutToCloud(false);
+window.syncFlowOutToCloud(Boolean(immediateCloud));
 }
 } catch (e) {}
 }
@@ -2845,16 +2944,18 @@ currentLang === 'en'
 ? `Are you sure you want to permanently delete year ${year} and all its months, lists & expenses?`
 : `هل أنت متأكد من حذف سنة ${year} وجميع شهورها وقوائمها وعملياتها نهائياً؟`,
 () => {
+const removedMonthKeys = Object.keys(state.monthlyData).filter(k => k.startsWith(`${year}-`));
 delete state.years[year];
-Object.keys(state.monthlyData).forEach(k => {
-if (k.startsWith(`${year}-`)) delete state.monthlyData[k];
-});
+removedMonthKeys.forEach(k => delete state.monthlyData[k]);
+if (typeof window.deleteYearKeysFromCloud === 'function') {
+  window.deleteYearKeysFromCloud(year, removedMonthKeys);
+}
 const remainingYears = getYearsList();
 if (state.selectedYear === year) {
 state.selectedYear = remainingYears.length > 0 ? remainingYears[remainingYears.length - 1] : null;
 state.selectedMonth = null;
 }
-saveState();
+saveState(false, true);
 renderAll();
 showToast(currentLang === 'en' ? `Deleted year ${year}` : `تم حذف سنة ${year}`, 'success');
 }
@@ -3075,7 +3176,7 @@ currentLang === 'en'
 () => {
 bucket.lists = bucket.lists.filter(l => l.id !== listId);
 bucket.transactions = bucket.transactions.filter(t => t.listId !== listId);
-saveState();
+saveState(false, true);
 closeListDetailsModal();
 renderAll();
 showToast(currentLang === 'en' ? 'List deleted' : 'تم حذف القائمة بنجاح', 'success');
@@ -3263,7 +3364,7 @@ const lst = bucket.lists.find(l => l.id === activeDetailListId);
 if (!lst || !Array.isArray(lst.checklist)) return;
 
 lst.checklist = lst.checklist.filter(item => item && item.id !== itemId);
-saveState();
+saveState(false, true);
 renderActiveListChecklist(lst);
 }
 
@@ -3271,7 +3372,7 @@ function deleteExpenseFromList(txId) {
 const bucket = getActiveBucket();
 if (!bucket) return;
 bucket.transactions = bucket.transactions.filter(t => t.id !== txId);
-saveState();
+saveState(false, true);
 renderAll();
 if (activeDetailListId) {
 openListDetailsModal(activeDetailListId);
@@ -3780,12 +3881,21 @@ window.applyCloudNotificationsLog = (remoteList, remoteTs = 0) => {
   if (!Array.isArray(remoteList)) return;
   try {
     isApplyingRemoteNotifications = true;
+    let deletedIdsSet = new Set();
+    try {
+      const rawDel = JSON.parse(localStorage.getItem('flowout_deleted_notif_ids_v1') || '[]');
+      if (Array.isArray(rawDel)) deletedIdsSet = new Set(rawDel);
+    } catch (_) {}
+    const clearedAt = Number(localStorage.getItem('flowout_notifications_cleared_at_v1') || 0);
+
     const localList = getNotificationsLog();
     const mapById = new Map();
 
     [...remoteList, ...localList].forEach(item => {
       if (!item || typeof item !== 'object') return;
       const key = item.id || ('notif_' + (item.receivedAt || 0) + '_' + String(item.text || '').slice(0, 24));
+      if (deletedIdsSet.has(key)) return;
+      if (clearedAt > 0 && Number(item.receivedAt || 0) <= clearedAt) return;
       const existing = mapById.get(key);
       if (!existing) {
         mapById.set(key, { ...item, id: key });
@@ -3798,6 +3908,7 @@ window.applyCloudNotificationsLog = (remoteList, remoteTs = 0) => {
     });
 
     const mergedSorted = Array.from(mapById.values())
+      .filter(item => !deletedIdsSet.has(item.id) && !(clearedAt > 0 && Number(item.receivedAt || 0) <= clearedAt))
       .sort((a, b) => Number(b.receivedAt || 0) - Number(a.receivedAt || 0))
       .slice(0, 200);
 
@@ -3901,7 +4012,15 @@ function clearAllNotificationsLog() {
       ? 'Are you sure you want to clear all logged SMS notifications? Saved expenses in your lists will not be deleted.'
       : 'هل أنت متأكد من مسح سجل الرسائل في صفحة الإشعارات؟ لن يؤثر ذلك على العمليات المحفوظة داخل القوائم.',
     () => {
-      saveNotificationsLog([]);
+      const existing = getNotificationsLog();
+      try {
+        const prevDel = JSON.parse(localStorage.getItem('flowout_deleted_notif_ids_v1') || '[]');
+        const nextDel = Array.from(new Set([...(Array.isArray(prevDel) ? prevDel : []), ...existing.map(x => x && x.id).filter(Boolean)])).slice(-500);
+        localStorage.setItem('flowout_deleted_notif_ids_v1', JSON.stringify(nextDel));
+        localStorage.setItem('flowout_notifications_cleared_at_v1', String(Date.now()));
+      } catch (_) {}
+      saveNotificationsLog([], true);
+      if (typeof window.syncFlowOutToCloud === 'function') window.syncFlowOutToCloud(true);
       renderNotificationsPage();
       showToast(currentLang === 'en' ? 'Notifications log cleared' : 'تم مسح سجل الإشعارات', 'success');
     }
@@ -3909,8 +4028,14 @@ function clearAllNotificationsLog() {
 }
 
 function deleteSingleNotificationEntry(notifId) {
+  try {
+    const prevDel = JSON.parse(localStorage.getItem('flowout_deleted_notif_ids_v1') || '[]');
+    const nextDel = Array.from(new Set([...(Array.isArray(prevDel) ? prevDel : []), notifId])).slice(-500);
+    localStorage.setItem('flowout_deleted_notif_ids_v1', JSON.stringify(nextDel));
+  } catch (_) {}
   const filtered = getNotificationsLog().filter(item => item && item.id !== notifId);
-  saveNotificationsLog(filtered);
+  saveNotificationsLog(filtered, true);
+  if (typeof window.syncFlowOutToCloud === 'function') window.syncFlowOutToCloud(true);
   renderNotificationsPage();
 }
 
