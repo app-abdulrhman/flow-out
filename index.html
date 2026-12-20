@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="FLOW OUT">
 <meta name="application-name" content="FLOW OUT">
 <meta name="theme-color" content="#059669">
-<link rel="apple-touch-icon" sizes=
-<link rel="apple-touch-icon" sizes=
-<link rel="icon" type="image/png" sizes=
+<link rel="apple-touch-icon" sizes="180x180" href="YOUR_LOGO_URL_OR_BASE64">
+<link rel="icon" type="image/png" sizes="192x192" href="YOUR_LOGO_URL_OR_BASE64">
+<link rel="icon" type="image/png" sizes="512x512" href="YOUR_LOGO_URL_OR_BASE64">
 <link rel="manifest" id="flowout-webmanifest">
 
 <!-- Tailwind CSS -->
@@ -286,12 +286,14 @@ border-radius: 999px;
       theme_color: "#059669",
       icons: [
         {
-          src: "data:image/pngsizes: "180x180",
+          src: "YOUR_LOGO_URL_OR_BASE64",
+          sizes: "180x180",
           type: "image/png",
           purpose: "any maskable"
         },
         {
-          src: "data:image/png;sizes: "512x512",
+          src: "YOUR_LOGO_URL_OR_BASE64",
+          sizes: "512x512",
           type: "image/png",
           purpose: "any maskable"
         }
@@ -909,6 +911,24 @@ EN
 </button>
 </div>
 
+<div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-3">
+<div class="flex items-center justify-between gap-2">
+<h4 class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
+<i class="ph-bold ph-check-square text-emerald-600 text-base"></i>
+<span data-i18n="listChecklistTitle">أغراض / مهام القائمة</span>
+</h4>
+<span id="detail-checklist-count" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-black text-emerald-700 tabular-nums">0/0</span>
+</div>
+<div class="flex items-center gap-2">
+<input type="text" id="detail-checklist-input" placeholder="أضف غرضاً أو مهمة..." onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItemToActiveList();}" class="flex-1 p-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+<button type="button" onclick="addChecklistItemToActiveList()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1 shrink-0 transition">
+<i class="ph-bold ph-plus text-sm"></i>
+<span data-i18n="addChecklistItemBtn">إضافة</span>
+</button>
+</div>
+<div id="detail-list-checklist" class="space-y-2"></div>
+</div>
+
 <div class="space-y-2">
 <h4 data-i18n="listTransactionsTitle" class="text-xs font-extrabold text-slate-700">عمليات هذه القائمة</h4>
 <div id="detail-list-transactions" class="space-y-2"></div>
@@ -1451,6 +1471,7 @@ setEditIncomeBtn: 'تحديد / تعديل الدخل',
 totalBudgetedLabel: 'إجمالي المخصص',
 totalSpentLabel: 'إجمالي المصروف',
 incomeRemainingLabel: 'المتبقي من الدخل',
+incomeAfterBudgetLabel: 'بعد المخصص',
 monthListsTitle: 'قوائم الشهر والبادجت',
 copyPrevListsBtn: 'نسخ قوائم الشهر السابق',
 addListBtn: 'إضافة قائمة',
@@ -1503,6 +1524,10 @@ pasteAutoExtractBtn: 'لصق واستخراج تلقائي',
 deductedAmountLabel: 'المبلغ المخصوم (ر.س)',
 merchantDescLabel: 'المتجر / الوصف',
 deductAndSaveTxBtn: 'خصم من البادجت وحفظ العملية',
+listChecklistTitle: 'أغراض / مهام القائمة',
+addChecklistItemBtn: 'إضافة',
+checklistPlaceholder: 'أضف غرضاً أو مهمة...',
+noChecklistItems: 'لا توجد عناصر مضافة في القائمة بعد',
 listTransactionsTitle: 'عمليات هذه القائمة',
 noListTransactions: 'لا توجد عمليات مسجلة على هذه القائمة بعد',
 defaultPurchaseMerchant: 'عملية شراء',
@@ -1555,6 +1580,7 @@ setEditIncomeBtn: 'Set / Edit Income',
 totalBudgetedLabel: 'Total Budgeted',
 totalSpentLabel: 'Total Spent',
 incomeRemainingLabel: 'Remaining Income',
+incomeAfterBudgetLabel: 'After Budget',
 monthListsTitle: 'Monthly Lists & Budgets',
 copyPrevListsBtn: 'Copy Previous Month Lists',
 addListBtn: 'Add List',
@@ -1607,6 +1633,10 @@ pasteAutoExtractBtn: 'Paste & Auto-Extract',
 deductedAmountLabel: 'Deducted Amount (SAR)',
 merchantDescLabel: 'Merchant / Description',
 deductAndSaveTxBtn: 'Deduct & Save Expense',
+listChecklistTitle: 'List Checklist / Items',
+addChecklistItemBtn: 'Add',
+checklistPlaceholder: 'Add an item or task...',
+noChecklistItems: 'No checklist items added yet',
 listTransactionsTitle: 'List Expenses',
 noListTransactions: 'No expenses recorded on this list yet',
 defaultPurchaseMerchant: 'Purchase',
@@ -1707,6 +1737,8 @@ const detailSms = document.getElementById('detail-tx-sms-input');
 if (detailSms) detailSms.placeholder = t('smsPlaceholder');
 const detailMerch = document.getElementById('detail-tx-merchant');
 if (detailMerch) detailMerch.placeholder = t('merchantPlaceholder');
+const detailChecklistInp = document.getElementById('detail-checklist-input');
+if (detailChecklistInp) detailChecklistInp.placeholder = t('checklistPlaceholder');
 
 const mobileTitle = document.getElementById('mobile-page-title');
 if (mobileTitle) {
@@ -2363,6 +2395,7 @@ bucket.lists.forEach(lst => {
 lst.budget = Number(sanitizeDecimalInput(lst.budget || 0)) || 0;
 lst.cardLast4 = sanitizeIntegerInput(lst.cardLast4 || '').slice(0, 4);
 if (!lst.color) lst.color = '#059669';
+if (!Array.isArray(lst.checklist)) lst.checklist = [];
 });
 
 bucket.transactions.forEach(tx => {
@@ -2672,7 +2705,7 @@ totalBudgeted += Number(lst.budget) || 0;
 bucket.transactions.forEach(tx => {
 totalSpent += Number(tx.amount) || 0;
 });
-const incomeRemaining = (Number(bucket.income) || 0) - totalSpent;
+const incomeRemaining = (Number(bucket.income) || 0) - totalBudgeted;
 
 document.getElementById('summary-total-budgeted').textContent = `${formatEnglishNumber(totalBudgeted)} ${curr}`;
 document.getElementById('summary-total-spent').textContent = `${formatEnglishNumber(totalSpent)} ${curr}`;
@@ -2729,7 +2762,7 @@ cardsHtml += `
 <h3 class="text-sm sm:text-base font-black text-slate-900 truncate group-hover:text-emerald-700 transition">${escapeHtml(lst.name)}</h3>
 <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 tabular-nums mt-0.5">
 ${lst.cardLast4 ? `<span>${t('cardLabel')} •••• ${lst.cardLast4}</span><span>•</span>` : ''}
-<span>${toEnglishDigits(listTxs.length)} ${t('opsSuffix')}</span>
+<span>${toEnglishDigits(listTxs.length)} ${t('opsSuffix')}</span>${Array.isArray(lst.checklist) && lst.checklist.length > 0 ? `<span>•</span><span class="text-emerald-700 inline-flex items-center gap-0.5"><i class="ph-bold ph-check-square text-xs"></i>${toEnglishDigits(lst.checklist.filter(i => i && i.done).length)}/${toEnglishDigits(lst.checklist.length)}</span>` : ''}
 </div>
 </div>
 </div>
@@ -2933,7 +2966,8 @@ id: 'lst_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
 name,
 budget,
 cardLast4,
-color: selectedListColor
+color: selectedListColor,
+checklist: []
 });
 showToast(currentLang === 'en' ? 'List added successfully' : 'تمت إضافة القائمة بنجاح', 'success');
 }
@@ -3054,6 +3088,10 @@ document.getElementById('detail-tx-amount').value = '';
 document.getElementById('detail-tx-merchant').value = '';
 document.getElementById('detail-sms-parse-hint').classList.add('hidden');
 
+if (typeof renderActiveListChecklist === 'function') {
+renderActiveListChecklist(lst);
+}
+
 const txContainer = document.getElementById('detail-list-transactions');
 if (listTxs.length === 0) {
 txContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-2xl">${t('noListTransactions')}</p>`;
@@ -3152,6 +3190,83 @@ openListDetailsModal(activeDetailListId);
 showToast(currentLang === 'en' ? `Deducted ${formatEnglishNumber(amount)} SAR from list` : `تم خصم ${formatEnglishNumber(amount)} ر.س من القائمة`, 'success');
 }
 
+function renderActiveListChecklist(lst) {
+const container = document.getElementById('detail-list-checklist');
+const countBadge = document.getElementById('detail-checklist-count');
+if (!container || !lst) return;
+if (!Array.isArray(lst.checklist)) lst.checklist = [];
+
+const total = lst.checklist.length;
+const doneCount = lst.checklist.filter(item => item && item.done).length;
+if (countBadge) countBadge.textContent = `${toEnglishDigits(doneCount)}/${toEnglishDigits(total)}`;
+
+if (total === 0) {
+container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-white rounded-xl border border-dashed border-slate-200">${t('noChecklistItems')}</p>`;
+return;
+}
+
+container.innerHTML = lst.checklist.map(item => `
+<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200/80 transition ${item.done ? 'opacity-70' : ''}">
+<label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none">
+<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItemInActiveList('${item.id}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0">
+<span class="text-xs sm:text-sm font-bold truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.text || '')}</span>
+</label>
+<button type="button" onclick="deleteChecklistItemFromActiveList('${item.id}')" title="${currentLang === 'en' ? 'Delete' : 'حذف'}" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/70 flex items-center justify-center shrink-0 transition">
+<i class="ph-bold ph-trash text-xs"></i>
+</button>
+</div>
+`).join('');
+}
+
+function addChecklistItemToActiveList() {
+if (!activeDetailListId) return;
+const bucket = getActiveBucket();
+if (!bucket) return;
+const lst = bucket.lists.find(l => l.id === activeDetailListId);
+if (!lst) return;
+if (!Array.isArray(lst.checklist)) lst.checklist = [];
+
+const input = document.getElementById('detail-checklist-input');
+const text = toEnglishDigits((input?.value || '').trim());
+if (!text) return;
+
+lst.checklist.push({
+id: 'chk_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+text,
+done: false
+});
+if (input) input.value = '';
+saveState();
+renderActiveListChecklist(lst);
+}
+
+function toggleChecklistItemInActiveList(itemId) {
+if (!activeDetailListId) return;
+const bucket = getActiveBucket();
+if (!bucket) return;
+const lst = bucket.lists.find(l => l.id === activeDetailListId);
+if (!lst || !Array.isArray(lst.checklist)) return;
+
+const target = lst.checklist.find(item => item && item.id === itemId);
+if (target) {
+target.done = !target.done;
+saveState();
+renderActiveListChecklist(lst);
+}
+}
+
+function deleteChecklistItemFromActiveList(itemId) {
+if (!activeDetailListId) return;
+const bucket = getActiveBucket();
+if (!bucket) return;
+const lst = bucket.lists.find(l => l.id === activeDetailListId);
+if (!lst || !Array.isArray(lst.checklist)) return;
+
+lst.checklist = lst.checklist.filter(item => item && item.id !== itemId);
+saveState();
+renderActiveListChecklist(lst);
+}
+
 function deleteExpenseFromList(txId) {
 const bucket = getActiveBucket();
 if (!bucket) return;
@@ -3246,7 +3361,12 @@ id: 'lst_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
 name: src.name,
 budget: Number(src.budget) || 0,
 cardLast4: src.cardLast4 || '',
-color: src.color || '#059669'
+color: src.color || '#059669',
+checklist: Array.isArray(src.checklist) ? src.checklist.map((ci, cIdx) => ({
+id: 'chk_' + Date.now() + '_' + idx + '_' + cIdx + '_' + Math.floor(Math.random() * 1000),
+text: ci.text || '',
+done: false
+})) : []
 });
 });
 
