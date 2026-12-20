@@ -821,8 +821,33 @@ EN
 </div>
 
 <div>
+<label data-i18n="listEmojiLabel" class="text-xs font-extrabold text-slate-600 block mb-1.5">أيقونة / إيموجي القائمة (اختياري)</label>
+<div class="flex items-center gap-2 mb-2">
+<input type="text" id="list-emoji-input" maxlength="8" placeholder="اكتب أو اختر إيموجي..." class="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-lg text-center focus:outline-none focus:ring-2 focus:ring-emerald-600">
+<button type="button" onclick="document.getElementById('list-emoji-input').value=''" title="مسح" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 text-xs font-bold transition shrink-0">
+<i class="ph-bold ph-x"></i>
+</button>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<button type="button" onclick="setListEmoji('🛒')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">🛒</button>
+<button type="button" onclick="setListEmoji('⛽')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">⛽</button>
+<button type="button" onclick="setListEmoji('🍔')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">🍔</button>
+<button type="button" onclick="setListEmoji('☕')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">☕</button>
+<button type="button" onclick="setListEmoji('🏠')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">🏠</button>
+<button type="button" onclick="setListEmoji('💡')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">💡</button>
+<button type="button" onclick="setListEmoji('📱')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">📱</button>
+<button type="button" onclick="setListEmoji('🚗')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">🚗</button>
+<button type="button" onclick="setListEmoji('💊')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">💊</button>
+<button type="button" onclick="setListEmoji('👕')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">👕</button>
+<button type="button" onclick="setListEmoji('✈️')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">✈️</button>
+<button type="button" onclick="setListEmoji('🎁')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">🎁</button>
+<button type="button" onclick="setListEmoji('💰')" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-base flex items-center justify-center transition">💰</button>
+</div>
+</div>
+
+<div>
 <label data-i18n="listColorLabel" class="text-xs font-extrabold text-slate-600 block mb-1.5">لون القائمة المميز</label>
-<div id="list-color-picker" class="flex items-center gap-2.5 flex-wrap"></div>
+<div id="list-color-picker" class="flex items-center gap-2 flex-wrap"></div>
 </div>
 </div>
 
@@ -1611,6 +1636,8 @@ listNamePlaceholder: 'مثال: المقاضي، البنزين، المطاعم
 listBudgetLabel: 'البادجت المخصص (ر.س)',
 listCardLabel: 'آخر 4 أرقام للبطاقة / المصدر',
 listColorLabel: 'لون القائمة المميز',
+listEmojiLabel: 'أيقونة / إيموجي القائمة (اختياري)',
+listEmojiPlaceholder: 'اكتب أو اختر إيموجي...',
 saveListBtn: 'حفظ القائمة',
 smsPlaceholder: 'ألصق رسالة البنك هنا وسيتم استخراج المبلغ والمتجر تلقائياً...',
 merchantPlaceholder: 'مثال: بنده، محطة...',
@@ -1720,6 +1747,8 @@ listNamePlaceholder: 'e.g. Groceries, Fuel, Dining...',
 listBudgetLabel: 'Allocated Budget (SAR)',
 listCardLabel: 'Last 4 Card Digits / Source',
 listColorLabel: 'List Accent Color',
+listEmojiLabel: 'List Icon / Emoji (Optional)',
+listEmojiPlaceholder: 'Type or pick an emoji...',
 saveListBtn: 'Save List',
 smsPlaceholder: 'Paste bank SMS here to auto-extract amount & merchant...',
 merchantPlaceholder: 'e.g. Panda, Sascco...',
@@ -1954,10 +1983,20 @@ const GREGORIAN_MONTHS = [
 const LIST_COLORS = [
 { id: 'emerald', hex: '#059669', name: 'زمردي' },
 { id: 'teal', hex: '#0D9488', name: 'فيروزي' },
+{ id: 'cyan', hex: '#0891B2', name: 'سماوي داكن' },
 { id: 'sky', hex: '#0284C7', name: 'سماوي' },
+{ id: 'blue', hex: '#2563EB', name: 'أزرق' },
 { id: 'indigo', hex: '#4F46E5', name: 'نيلي' },
+{ id: 'violet', hex: '#7C3AED', name: 'بنفسجي' },
+{ id: 'purple', hex: '#9333EA', name: 'أرجواني' },
+{ id: 'pink', hex: '#DB2777', name: 'فوشي' },
+{ id: 'rose', hex: '#E11D48', name: 'وردي' },
+{ id: 'red', hex: '#DC2626', name: 'أحمر' },
+{ id: 'orange', hex: '#EA580C', name: 'برتقالي' },
 { id: 'amber', hex: '#D97706', name: 'عنبري' },
-{ id: 'rose', hex: '#E11D48', name: 'وردي' }
+{ id: 'lime', hex: '#65A30D', name: 'ليموني' },
+{ id: 'slate', hex: '#475569', name: 'رمادي' },
+{ id: 'zinc', hex: '#18181B', name: 'أسود' }
 ];
 
 let state = null;
@@ -2858,7 +2897,7 @@ cardsHtml += `
 <div class="flex items-center gap-2.5 min-w-0">
 <span class="w-3.5 h-9 rounded-full shrink-0" style="background-color: ${lst.color || '#059669'}"></span>
 <div class="min-w-0">
-<h3 class="text-sm sm:text-base font-black text-slate-900 truncate group-hover:text-emerald-700 transition">${escapeHtml(lst.name)}</h3>
+<h3 class="text-sm sm:text-base font-black text-slate-900 truncate group-hover:text-emerald-700 transition">${lst.emoji ? `<span class="me-1">${escapeHtml(lst.emoji)}</span>` : ''}${escapeHtml(lst.name)}</h3>
 <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 tabular-nums mt-0.5">
 ${lst.cardLast4 ? `<span>${t('cardLabel')} •••• ${lst.cardLast4}</span><span>•</span>` : ''}
 <span>${toEnglishDigits(listTxs.length)} ${t('opsSuffix')}</span>${Array.isArray(lst.checklist) && lst.checklist.length > 0 ? `<span>•</span><span class="text-emerald-700 inline-flex items-center gap-0.5"><i class="ph-bold ph-check-square text-xs"></i>${toEnglishDigits(lst.checklist.filter(i => i && i.done).length)}/${toEnglishDigits(lst.checklist.length)}</span>` : ''}
@@ -2992,17 +3031,28 @@ function renderColorPicker(activeColor) {
 const container = document.getElementById('list-color-picker');
 if (!container) return;
 selectedListColor = activeColor || '#059669';
+const isCustom = !LIST_COLORS.some(c => c.hex.toLowerCase() === selectedListColor.toLowerCase());
 container.innerHTML = LIST_COLORS.map(c => `
 <button type="button" onclick="selectListColor('${c.hex}')"
-class="w-8 h-8 rounded-full flex items-center justify-center transition ${selectedListColor === c.hex ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'opacity-80 hover:opacity-100'}"
+class="w-7 h-7 rounded-full flex items-center justify-center transition ${selectedListColor.toLowerCase() === c.hex.toLowerCase() ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : 'opacity-85 hover:opacity-100'}"
 style="background-color: ${c.hex}" title="${c.name}">
-${selectedListColor === c.hex ? '<i class="ph-bold ph-check text-white text-xs"></i>' : ''}
+${selectedListColor.toLowerCase() === c.hex.toLowerCase() ? '<i class="ph-bold ph-check text-white text-xs"></i>' : ''}
 </button>
-`).join('');
+`).join('') + `
+<label title="${currentLang === 'en' ? 'Custom Color' : 'لون مخصص'}" class="relative w-7 h-7 rounded-full flex items-center justify-center cursor-pointer border-2 border-dashed border-slate-300 hover:border-slate-500 transition ${isCustom ? 'ring-2 ring-offset-2 ring-slate-900 scale-110 border-transparent' : ''}" style="${isCustom ? 'background-color:' + selectedListColor : ''}">
+<i class="ph-bold ph-eyedropper text-xs ${isCustom ? 'text-white' : 'text-slate-500'}"></i>
+<input type="color" value="${selectedListColor}" onchange="selectListColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+</label>
+`;
 }
 
 function selectListColor(hex) {
 renderColorPicker(hex);
+}
+
+function setListEmoji(emoji) {
+const inp = document.getElementById('list-emoji-input');
+if (inp) inp.value = emoji || '';
 }
 
 function openListModal(editListId = null) {
@@ -3018,12 +3068,16 @@ document.getElementById('list-modal-title').textContent = t('editListTitle');
 document.getElementById('list-name-input').value = existing.name;
 document.getElementById('list-budget-input').value = String(existing.budget);
 document.getElementById('list-card-input').value = existing.cardLast4 || '';
+const emInpE = document.getElementById('list-emoji-input');
+if (emInpE) emInpE.value = existing.emoji || '';
 renderColorPicker(existing.color || '#059669');
 } else {
 document.getElementById('list-modal-title').textContent = t('addNewListTitle');
 document.getElementById('list-name-input').value = '';
 document.getElementById('list-budget-input').value = '';
 document.getElementById('list-card-input').value = '';
+const emInpN = document.getElementById('list-emoji-input');
+if (emInpN) emInpN.value = '';
 renderColorPicker('#059669');
 }
 
@@ -3042,6 +3096,7 @@ const editId = document.getElementById('edit-list-id')?.value || '';
 const name = toEnglishDigits((document.getElementById('list-name-input')?.value || '').trim());
 const budget = Number(sanitizeDecimalInput(document.getElementById('list-budget-input')?.value || '')) || 0;
 const cardLast4 = sanitizeIntegerInput(document.getElementById('list-card-input')?.value || '').slice(0, 4);
+const emoji = (document.getElementById('list-emoji-input')?.value || '').trim();
 
 if (!name) {
 showToast(currentLang === 'en' ? 'Please enter a list name' : 'الرجاء إدخال اسم القائمة', 'error');
@@ -3059,6 +3114,7 @@ target.name = name;
 target.budget = budget;
 target.cardLast4 = cardLast4;
 target.color = selectedListColor;
+target.emoji = emoji;
 }
 showToast(currentLang === 'en' ? 'List updated successfully' : 'تم تحديث القائمة بنجاح', 'success');
 } else {
@@ -3068,6 +3124,7 @@ name,
 budget,
 cardLast4,
 color: selectedListColor,
+emoji,
 checklist: []
 });
 showToast(currentLang === 'en' ? 'List added successfully' : 'تمت إضافة القائمة بنجاح', 'success');
@@ -3154,7 +3211,7 @@ const budget = Number(lst.budget) || 0;
 const remaining = budget - spent;
 
 document.getElementById('detail-list-color-dot').style.backgroundColor = lst.color || '#059669';
-document.getElementById('detail-list-name').textContent = lst.name;
+document.getElementById('detail-list-name').textContent = (lst.emoji ? lst.emoji + ' ' : '') + lst.name;
 document.getElementById('detail-list-meta').textContent = `${lst.cardLast4 ? `${t('cardLabel')} •••• ${lst.cardLast4} • ` : ''}${getActivePeriodLabel()}`;
 document.getElementById('detail-budget-val').textContent = `${formatEnglishNumber(budget)} ${curr}`;
 document.getElementById('detail-spent-val').textContent = `${formatEnglishNumber(spent)} ${curr}`;
@@ -3463,6 +3520,7 @@ name: src.name,
 budget: Number(src.budget) || 0,
 cardLast4: src.cardLast4 || '',
 color: src.color || '#059669',
+emoji: src.emoji || '',
 checklist: Array.isArray(src.checklist) ? src.checklist.map((ci, cIdx) => ({
 id: 'chk_' + Date.now() + '_' + idx + '_' + cIdx + '_' + Math.floor(Math.random() * 1000),
 text: ci.text || '',
