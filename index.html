@@ -3199,6 +3199,7 @@ return { amount, merchant, cardLast4 };
 }
 
 function openListDetailsModal(listId) {
+editingChecklistItemId = null;
 const bucket = getActiveBucket();
 if (!bucket) return;
 const lst = bucket.lists.find(l => l.id === listId);
@@ -3349,6 +3350,8 @@ openListDetailsModal(activeDetailListId);
 showToast(currentLang === 'en' ? `Deducted ${formatEnglishNumber(amount)} SAR from list` : `تم خصم ${formatEnglishNumber(amount)} ر.س من القائمة`, 'success');
 }
 
+let editingChecklistItemId = null;
+
 function renderActiveListChecklist(lst) {
 const container = document.getElementById('detail-list-checklist');
 const countBadge = document.getElementById('detail-checklist-count');
@@ -3364,17 +3367,90 @@ container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-whit
 return;
 }
 
-container.innerHTML = lst.checklist.map(item => `
+container.innerHTML = lst.checklist.map(item => {
+const isEditing = editingChecklistItemId === item.id;
+if (isEditing) {
+return `
+<div class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50/60 border border-emerald-300 transition">
+<input type="text" id="checklist-edit-input-${item.id}" value="${escapeHtml(item.text || '')}"
+onkeydown="if(event.key==='Enter'){event.preventDefault();saveChecklistItemEditInActiveList('${item.id}');}else if(event.key==='Escape'){event.preventDefault();cancelChecklistItemEditInActiveList();}"
+class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+<button type="button" onclick="saveChecklistItemEditInActiveList('${item.id}')" title="${currentLang === 'en' ? 'Save' : 'حفظ'}" class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 transition">
+<i class="ph-bold ph-check text-xs"></i>
+</button>
+<button type="button" onclick="cancelChecklistItemEditInActiveList()" title="${currentLang === 'en' ? 'Cancel' : 'إلغاء'}" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0 transition">
+<i class="ph-bold ph-x text-xs"></i>
+</button>
+</div>
+`;
+}
+
+return `
 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200/80 transition ${item.done ? 'opacity-70' : ''}">
 <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer select-none">
 <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItemInActiveList('${item.id}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0">
-<span class="text-xs sm:text-sm font-bold truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.text || '')}</span>
+<span ondblclick="startEditChecklistItemInActiveList('${item.id}')" class="text-xs sm:text-sm font-bold truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.text || '')}</span>
 </label>
-<button type="button" onclick="deleteChecklistItemFromActiveList('${item.id}')" title="${currentLang === 'en' ? 'Delete' : 'حذف'}" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/70 flex items-center justify-center shrink-0 transition">
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" onclick="startEditChecklistItemInActiveList('${item.id}')" title="${currentLang === 'en' ? 'Edit' : 'تعديل'}" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border border-slate-200/70 flex items-center justify-center transition">
+<i class="ph-bold ph-pencil-simple text-xs"></i>
+</button>
+<button type="button" onclick="deleteChecklistItemFromActiveList('${item.id}')" title="${currentLang === 'en' ? 'Delete' : 'حذف'}" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/70 flex items-center justify-center transition">
 <i class="ph-bold ph-trash text-xs"></i>
 </button>
 </div>
-`).join('');
+</div>
+`;
+}).join('');
+}
+
+function startEditChecklistItemInActiveList(itemId) {
+editingChecklistItemId = itemId;
+const bucket = getActiveBucket();
+const lst = bucket ? bucket.lists.find(l => l.id === activeDetailListId) : null;
+if (!lst) return;
+renderActiveListChecklist(lst);
+setTimeout(() => {
+const inp = document.getElementById('checklist-edit-input-' + itemId);
+if (inp) {
+inp.focus();
+inp.select();
+}
+}, 20);
+}
+
+function cancelChecklistItemEditInActiveList() {
+editingChecklistItemId = null;
+const bucket = getActiveBucket();
+const lst = bucket ? bucket.lists.find(l => l.id === activeDetailListId) : null;
+if (!lst) return;
+renderActiveListChecklist(lst);
+}
+
+function saveChecklistItemEditInActiveList(itemId) {
+if (!activeDetailListId) return;
+const bucket = getActiveBucket();
+if (!bucket) return;
+const lst = bucket.lists.find(l => l.id === activeDetailListId);
+if (!lst || !Array.isArray(lst.checklist)) return;
+
+const inp = document.getElementById('checklist-edit-input-' + itemId);
+const nextText = toEnglishDigits((inp?.value || '').trim());
+if (!nextText) {
+showToast(currentLang === 'en' ? 'Item text cannot be empty' : 'لا يمكن أن يكون نص العنصر فارغاً', 'error');
+inp?.focus();
+return;
+}
+
+const target = lst.checklist.find(item => item && item.id === itemId);
+if (target) {
+target.text = nextText;
+editingChecklistItemId = null;
+saveState();
+renderAll();
+renderActiveListChecklist(lst);
+showToast(currentLang === 'en' ? 'Item updated' : 'تم تعديل النص بنجاح', 'success');
+}
 }
 
 function addChecklistItemToActiveList() {
