@@ -1396,7 +1396,8 @@ function applyRemoteVaultData(remoteData, forceApply = false) {
       const localClearedAt = Number(localStorage.getItem('flowout_notifications_cleared_at_v1') || 0);
       const localNotifTs = Number(localStorage.getItem('flowout_notifications_updated_at_v1') || 0);
       const remoteNotifTs = Number(remoteData.notificationsUpdatedAt || remoteData.updatedAt || 0);
-      if (!(localClearedAt > 0 && localNotifTs >= remoteNotifTs)) {
+      const localNotifsLen = (typeof getNotificationsLog === 'function') ? getNotificationsLog().length : 0;
+      if (localNotifsLen === 0 || !(localClearedAt > 0 && localNotifTs >= remoteNotifTs)) {
         window.applyCloudNotificationsLog(remoteData.notificationsLog, remoteNotifTs);
       }
     }
@@ -3952,9 +3953,12 @@ window.applyCloudNotificationsLog = (remoteList, remoteTs = 0) => {
 
     [...remoteList, ...localList].forEach(item => {
       if (!item || typeof item !== 'object') return;
-      const key = item.id || ('notif_' + (item.receivedAt || 0) + '_' + String(item.text || '').slice(0, 24));
+      const textVal = String(item.text || '').trim();
+      if (!textVal) return;
+      const key = item.id || ('notif_' + (item.receivedAt || 0) + '_' + textVal.slice(0, 24));
+      const itemTs = Number(item.receivedAt || 0);
       if (deletedIdsSet.has(key)) return;
-      if (clearedAt > 0 && Number(item.receivedAt || 0) <= clearedAt) return;
+      if (clearedAt > 0 && itemTs > 0 && itemTs <= clearedAt && remoteList.indexOf(item) === -1) return;
       const existing = mapById.get(key);
       if (!existing) {
         mapById.set(key, { ...item, id: key });
@@ -4934,9 +4938,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const rawText = (typeof toEnglishDigits === 'function' ? toEnglishDigits(item && item.text ? item.text : '') : String(item && item.text ? item.text : '')).trim();
       if (!rawText) return;
 
-      const txType = getTxTypeIfAllowed(rawText);
-      if (!txType) return;
-
+      const txType = getTxTypeIfAllowed(rawText) || 'other';
       const itemId = item.id || ('sms_bg_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
       const ts = Number(item.receivedAt) || Date.now();
 
@@ -4945,14 +4947,16 @@ window.addEventListener('DOMContentLoaded', () => {
       if (exists) return;
 
       const info = extractAmountAndMeta(rawText, txType);
-      queue.push({ id: itemId, text: rawText, receivedAt: ts, txType });
+      if (txType === 'purchase' || txType === 'incoming_transfer') {
+        queue.push({ id: itemId, text: rawText, receivedAt: ts, txType });
+      }
 
       if (typeof addOrUpdateNotificationEntry === 'function') {
         addOrUpdateNotificationEntry({
           id: itemId,
           text: rawText,
           receivedAt: ts,
-          status: 'queued',
+          status: (txType === 'purchase' || txType === 'incoming_transfer') ? 'queued' : 'review',
           txType,
           amount: info.amount,
           merchant: info.merchant,
