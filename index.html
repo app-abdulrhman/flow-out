@@ -417,6 +417,9 @@ border-radius: 999px;
 <span class="flex items-center gap-3"><i class="ph-bold ph-bell text-lg"></i> <span data-i18n="navNotifications">الإشعارات</span></span>
 <span id="sidebar-notif-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black tabular-nums">0</span>
 </button>
+<button type="button" onclick="switchPage('calculator')" data-page="calculator" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100/80 transition">
+<span class="flex items-center gap-3"><i class="ph-bold ph-calculator text-lg"></i> <span data-i18n="navCalculator">الحاسبة</span></span>
+</button>
 <button type="button" onclick="switchPage('settings')" data-page="settings" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100/80 transition">
 <span class="flex items-center gap-3"><i class="ph-bold ph-gear text-lg"></i> <span data-i18n="navSettings">الإعدادات</span></span>
 </button>
@@ -635,6 +638,56 @@ EN
 <div id="notifications-list-container" class="space-y-3"></div>
 </section>
 
+<!-- ==================== PAGE: CALCULATOR (صفحة الحاسبة) ==================== -->
+<section id="page-calculator" class="page-section hidden space-y-4">
+<div class="daylight-card rounded-3xl p-5 sm:p-6 max-w-md mx-auto space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+<i class="ph-bold ph-calculator text-xl"></i>
+</div>
+<div>
+<h2 data-i18n="navCalculator" class="text-base sm:text-lg font-black text-slate-900">الحاسبة</h2>
+<p class="text-[11px] font-bold text-slate-500">حساب سريع للمبالغ والنسب</p>
+</div>
+</div>
+<button type="button" onclick="calcClearAll()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-extrabold transition">AC</button>
+</div>
+
+<div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-end space-y-1" dir="ltr">
+<div id="calc-expr-display" class="text-xs font-bold text-slate-400 min-h-[16px] tabular-nums truncate"></div>
+<div id="calc-main-display" class="text-3xl font-black text-slate-900 tabular-nums truncate">0</div>
+</div>
+
+<div class="grid grid-cols-4 gap-2.5" dir="ltr">
+<button type="button" onclick="calcClearAll()" class="h-13 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-sm transition">C</button>
+<button type="button" onclick="calcBackspace()" class="h-13 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base flex items-center justify-center transition"><i class="ph-bold ph-backspace"></i></button>
+<button type="button" onclick="calcPercent()" class="h-13 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-sm transition">%</button>
+<button type="button" onclick="calcSetOp('/')" class="h-13 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-lg transition">÷</button>
+
+<button type="button" onclick="calcAppendDigit('7')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">7</button>
+<button type="button" onclick="calcAppendDigit('8')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">8</button>
+<button type="button" onclick="calcAppendDigit('9')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">9</button>
+<button type="button" onclick="calcSetOp('*')" class="h-13 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-lg transition">×</button>
+
+<button type="button" onclick="calcAppendDigit('4')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">4</button>
+<button type="button" onclick="calcAppendDigit('5')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">5</button>
+<button type="button" onclick="calcAppendDigit('6')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">6</button>
+<button type="button" onclick="calcSetOp('-')" class="h-13 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-lg transition">−</button>
+
+<button type="button" onclick="calcAppendDigit('1')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">1</button>
+<button type="button" onclick="calcAppendDigit('2')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">2</button>
+<button type="button" onclick="calcAppendDigit('3')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">3</button>
+<button type="button" onclick="calcSetOp('+')" class="h-13 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-lg transition">+</button>
+
+<button type="button" onclick="calcToggleSign()" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-black text-base transition">+/−</button>
+<button type="button" onclick="calcAppendDigit('0')" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">0</button>
+<button type="button" onclick="calcAppendDot()" class="h-13 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 font-black text-lg tabular-nums transition">.</button>
+<button type="button" onclick="calcEquals()" class="h-13 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xl shadow-md shadow-emerald-600/20 transition">=</button>
+</div>
+</div>
+</section>
+
 <!-- ==================== PAGE 2: SETTINGS (صفحة الإعدادات) ==================== -->
 <section id="page-settings" class="page-section hidden space-y-4">
 
@@ -755,6 +808,10 @@ EN
 <span id="mobile-notif-dot" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-500"></span>
 </div>
 <span data-i18n="navNotifications" class="text-[11px]">الإشعارات</span>
+</button>
+<button type="button" onclick="switchPage('calculator')" data-page="calculator" class="mobile-nav-btn relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-slate-500 font-bold transition">
+<i class="ph-bold ph-calculator text-xl"></i>
+<span data-i18n="navCalculator" class="text-[11px]">الحاسبة</span>
 </button>
 <button type="button" onclick="switchPage('settings')" data-page="settings" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-slate-500 font-bold transition">
 <i class="ph-bold ph-gear text-xl"></i>
@@ -1571,6 +1628,7 @@ pinClearBtn: 'مسح',
 brandTagline: 'الإدارة الذكية',
 navHome: 'الرئيسية',
 navNotifications: 'الإشعارات',
+navCalculator: 'الحاسبة',
 navSettings: 'الإعدادات',
 notificationsTitle: 'الإشعارات وسجل الرسايل',
 notificationsSubtitle: 'سجل كامل بجميع الرسائل البنكية الواردة وحالة خصمها أو انتظارها',
@@ -1682,6 +1740,7 @@ pinClearBtn: 'Clear',
 brandTagline: 'Smart Finance',
 navHome: 'Home',
 navNotifications: 'Notifications',
+navCalculator: 'Calculator',
 navSettings: 'Settings',
 notificationsTitle: 'Notifications & SMS Log',
 notificationsSubtitle: 'Complete log of all incoming bank SMS messages and their processing status',
@@ -2672,11 +2731,13 @@ if (isTarget) {
 btn.className = 'mobile-nav-btn relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-emerald-700 font-extrabold transition';
 if (icon && btn.dataset.page === 'dashboard') icon.className = 'ph-fill ph-squares-four text-xl';
 if (icon && btn.dataset.page === 'notifications') icon.className = 'ph-fill ph-bell text-xl';
+if (icon && btn.dataset.page === 'calculator') icon.className = 'ph-fill ph-calculator text-xl';
 if (icon && btn.dataset.page === 'settings') icon.className = 'ph-fill ph-gear text-xl';
 } else {
 btn.className = 'mobile-nav-btn relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-2xl text-slate-500 font-bold transition';
 if (icon && btn.dataset.page === 'dashboard') icon.className = 'ph-bold ph-squares-four text-xl';
 if (icon && btn.dataset.page === 'notifications') icon.className = 'ph-bold ph-bell text-xl';
+if (icon && btn.dataset.page === 'calculator') icon.className = 'ph-bold ph-calculator text-xl';
 if (icon && btn.dataset.page === 'settings') icon.className = 'ph-bold ph-gear text-xl';
 }
 });
@@ -2685,7 +2746,7 @@ const mobileTitle = document.getElementById('mobile-page-title');
 if (mobileTitle) {
 mobileTitle.textContent = pageName === 'settings'
 ? t('navSettings')
-: (pageName === 'notifications' ? t('navNotifications') : t('navHome'));
+: (pageName === 'notifications' ? t('navNotifications') : (pageName === 'calculator' ? t('navCalculator') : t('navHome')));
 }
 
 if (pageName === 'notifications' && typeof renderNotificationsPage === 'function') {
@@ -5261,5 +5322,126 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
+<script>
+(function() {
+  let calcCurrent = '0';
+  let calcPrev = null;
+  let calcOp = null;
+  let calcResetNext = false;
+
+  const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  function renderCalc() {
+    const mainEl = document.getElementById('calc-main-display');
+    const exprEl = document.getElementById('calc-expr-display');
+    if (mainEl) mainEl.textContent = calcCurrent;
+    if (exprEl) {
+      exprEl.textContent = (calcPrev !== null && calcOp)
+        ? `${calcPrev} ${opSymbols[calcOp] || calcOp}`
+        : '';
+    }
+  }
+
+  function computeCalc(a, b, op) {
+    const x = parseFloat(a);
+    const y = parseFloat(b);
+    if (isNaN(x) || isNaN(y)) return 0;
+    if (op === '+') return x + y;
+    if (op === '-') return x - y;
+    if (op === '*') return x * y;
+    if (op === '/') return y === 0 ? NaN : x / y;
+    return y;
+  }
+
+  window.calcAppendDigit = function(d) {
+    if (calcResetNext || calcCurrent === 'Error') {
+      calcCurrent = d;
+      calcResetNext = false;
+    } else {
+      calcCurrent = calcCurrent === '0' ? d : calcCurrent + d;
+    }
+    renderCalc();
+  };
+
+  window.calcAppendDot = function() {
+    if (calcResetNext || calcCurrent === 'Error') {
+      calcCurrent = '0.';
+      calcResetNext = false;
+    } else if (!calcCurrent.includes('.')) {
+      calcCurrent += '.';
+    }
+    renderCalc();
+  };
+
+  window.calcToggleSign = function() {
+    if (calcCurrent === '0' || calcCurrent === 'Error') return;
+    calcCurrent = calcCurrent.startsWith('-') ? calcCurrent.slice(1) : '-' + calcCurrent;
+    renderCalc();
+  };
+
+  window.calcPercent = function() {
+    const val = parseFloat(calcCurrent);
+    if (isNaN(val)) return;
+    calcCurrent = String(Math.round((val / 100) * 1e10) / 1e10);
+    renderCalc();
+  };
+
+  window.calcBackspace = function() {
+    if (calcResetNext || calcCurrent === 'Error') {
+      calcCurrent = '0';
+      calcResetNext = false;
+    } else if (calcCurrent.length > 1) {
+      calcCurrent = calcCurrent.slice(0, -1);
+      if (calcCurrent === '-') calcCurrent = '0';
+    } else {
+      calcCurrent = '0';
+    }
+    renderCalc();
+  };
+
+  window.calcClearAll = function() {
+    calcCurrent = '0';
+    calcPrev = null;
+    calcOp = null;
+    calcResetNext = false;
+    renderCalc();
+  };
+
+  window.calcSetOp = function(op) {
+    if (calcCurrent === 'Error') return;
+    if (calcPrev !== null && calcOp && !calcResetNext) {
+      const res = computeCalc(calcPrev, calcCurrent, calcOp);
+      if (!isFinite(res) || isNaN(res)) {
+        calcCurrent = 'Error';
+        calcPrev = null;
+        calcOp = null;
+        calcResetNext = true;
+        renderCalc();
+        return;
+      }
+      calcCurrent = String(Math.round(res * 1e10) / 1e10);
+    }
+    calcPrev = calcCurrent;
+    calcOp = op;
+    calcResetNext = true;
+    renderCalc();
+  };
+
+  window.calcEquals = function() {
+    if (calcPrev === null || !calcOp || calcCurrent === 'Error') return;
+    const res = computeCalc(calcPrev, calcCurrent, calcOp);
+    if (!isFinite(res) || isNaN(res)) {
+      calcCurrent = 'Error';
+    } else {
+      calcCurrent = String(Math.round(res * 1e10) / 1e10);
+    }
+    calcPrev = null;
+    calcOp = null;
+    calcResetNext = true;
+    renderCalc();
+  };
+})();
+</script>
 </body>
 </html>
